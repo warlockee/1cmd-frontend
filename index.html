@@ -26,7 +26,7 @@ gtag('config', 'G-TTRDQZ12EM');
 <style>
 /* VOICE occasion: a product landing page for engineers, calm and exact
    IDEA a precision instrument for your own network: every line runs from a machine into your hub
-   PICTURE a dot-matrix world with real machines dialling out to a hub, signals travelling home
+   PICTURE a dot-matrix world, machines everywhere wired to one hub; the agent sits there, sends work out, gets results back
    COLOUR aluminium field, white, black ink, one orange for the lines that connect; night #141517
    TYPE Space Grotesk 600 display + Inter text; JetBrains Mono only for commands and machine names
    LAYOUT laptop: nav and title across the top of an aluminium field, the map full width beneath;
@@ -76,6 +76,14 @@ nav a:not(.brand):hover{color:var(--ink);text-decoration:underline;text-underlin
 .map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pause{position:absolute;left:0;bottom:14px;font:500 13px var(--text);color:var(--ink2);background:none;border:1px solid var(--rule);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
 .pause:hover{color:var(--ink);border-color:var(--ink)}
+.agent{position:absolute;left:var(--ax,50%);top:var(--ay,22%);transform:translate(-50%,-50%);width:340px;display:grid;gap:3px;
+  padding:11px 14px 12px;border-radius:9px;background:var(--ink);color:var(--bg);font:500 13px/1.45 var(--mono);white-space:nowrap;overflow:hidden}
+.agent .a-who{font:500 12px/1.4 var(--text);opacity:.66}
+.agent .a-cmd::before{content:"\203A\00a0";color:var(--accent)}
+.agent .a-res{opacity:.8;min-height:1.45em}
+.map.narrow{height:calc(var(--map-h,200px) + 100px)}
+.map.narrow canvas{top:auto;height:var(--map-h,200px)}
+.map.narrow .agent{left:0;right:0;top:0;width:auto;transform:none;font-size:12px}
 /* sections */
 .split{display:grid;gap:clamp(32px,5vw,72px);align-items:center}
 @media(min-width:900px){.split{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.split.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.split.flip .copy{order:2}}
@@ -181,7 +189,8 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
     </div>
   </div>
   <div class="map" id="map">
-    <canvas id="world" role="img" aria-label="A world map. Machines on six continents each draw a line to one hub, forming one cluster, and signals travel along the lines to the hub."></canvas>
+    <canvas id="world" role="img" aria-label="A world map. Machines on six continents are each wired to one hub. An agent on the hub lists the pool, then sends jobs out along the lines to the machines it picks and gets the results back."></canvas>
+    <div class="agent" aria-hidden="true"><span class="a-who">your agent, on your hub</span><span class="a-cmd" id="acmd"></span><span class="a-res" id="ares"></span></div>
     <button class="pause" id="pause" type="button" aria-pressed="false">Pause</button>
   </div>
 </header>
@@ -349,6 +358,14 @@ const NODES = [
   {name:"jp-l40sx4", lon:139.7, lat:35.7, side:"r"},
   {name:"au-4090x1", lon:151.2, lat:-33.9, side:"b"}
 ];
+const STEPS = [
+  {call:"pool_list", to:"all", res:"7 machines, 11 GPUs free"},
+  {call:"pool_run jp-l40sx4 python train.py", to:"jp-l40sx4", res:"running on GPU 3"},
+  {call:"pool_run ca-4090x2 python eval.py", to:"ca-4090x2", res:"exit 0, 41 s"},
+  {call:"pool_run hk-3090x2 pytest -q", to:"hk-3090x2", res:"212 passed, exit 0"},
+  {call:"pool_run br-t4x4 python embed.py", to:"br-t4x4", res:"exit 0, 2 min"}
+];
+const STEP_MS = 4800;
 const bits = (() => { const s = atob(LAND.b64), out = new Uint8Array(LAND.cols * LAND.rows);
   for (let i = 0; i < out.length; i++) out[i] = (s.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return out; })();
 
@@ -358,7 +375,8 @@ function css(v, scope) { (scope || document.body).append(probe); probe.style.col
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const mapBox = document.getElementById("map"), canvas = document.getElementById("world"), pauseBtn = document.getElementById("pause");
-let view = null, still = null, paused = reduce.matches, onScreen = true, raf = 0;
+const aCmd = document.getElementById("acmd"), aRes = document.getElementById("ares");
+let view = null, still = null, paused = reduce.matches, onScreen = true, raf = 0, clock = 0, last = 0;
 
 function layout() {
   const W = mapBox.clientWidth, narrow = W < 700;
@@ -366,6 +384,7 @@ function layout() {
   const latMax = LAND.lat0, latMin = LAND.lat0 - (LAND.rows - 1) * LAND.step;
   const H = Math.round(W * (latMax - latMin + 6) / (lonMax - lonMin));
   mapBox.style.setProperty("--map-h", H + "px");
+  mapBox.classList.toggle("narrow", narrow);
   const x = lon => (lon - lonMin) / (lonMax - lonMin) * W;
   const y = lat => 8 + (latMax - lat) / (latMax - latMin) * (H - 16);
   return {W, H, x, y, lonMin, lonMax, cell: W / ((lonMax - lonMin) / LAND.step), narrow};
@@ -427,30 +446,46 @@ function drawStill() {
     g.textAlign = al; label(n.name, tx, ty);
   }
   const hx = view.x(HUB.lon), hy = view.y(HUB.lat);
+  mapBox.style.setProperty("--ax", hx + "px"); mapBox.style.setProperty("--ay", hy + "px");
   g.fillStyle = acc; g.beginPath(); g.arc(hx, hy, 6.5, 0, 7); g.fill();
   g.strokeStyle = acc; g.lineWidth = 1.5; g.beginPath(); g.arc(hx, hy, 12, 0, 7); g.stroke();
-  g.font = "600 " + (fs + 2) + "px 'Space Grotesk', ui-sans-serif, sans-serif"; g.textAlign = "left";
-  label("your hub", hx + 17, hy + 1);
+  if (view.narrow) { g.font = "600 " + (fs + 2) + "px 'Space Grotesk', ui-sans-serif, sans-serif"; g.textAlign = "left"; label("your hub", hx + 17, hy + 1); }
   frame(performance.now());
 }
 
+const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+function say(el, text) { if (el.textContent !== text) el.textContent = text; }
 function frame(now) {
   if (!still) return;
+  if (!paused && last) clock += Math.max(0, Math.min(100, now - last));
+  last = now;
+  const i = paused ? 1 : Math.floor(clock / STEP_MS) % STEPS.length, t = paused ? 0.7 : (clock % STEP_MS) / STEP_MS;
+  const step = STEPS[i];
+  say(aCmd, paused ? step.call : step.call.slice(0, Math.ceil(step.call.length * Math.min(1, t / 0.1))));
+  say(aRes, paused || t >= 0.8 ? "\u2192 " + step.res : "");
   const c = canvas.getContext("2d"), dpr = canvas.width / view.W;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(still, 0, 0);
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.fillStyle = css("--accent", mapBox.parentElement);
-  NODES.forEach((n, i) => {
-    const q = curve(view, n), len = Math.hypot(q.b.x - q.a.x, q.b.y - q.a.y);
-    const period = 2200 + len * 3.2, t = ((now / period) + i * 0.37) % 1;
-    const p = at(q, paused ? 0.62 : t);
-    c.globalAlpha = paused ? 0.9 : Math.min(1, Math.sin(Math.PI * t) * 1.6);
-    c.beginPath(); c.arc(p.x, p.y, 3.2, 0, 7); c.fill();
-  });
+  const acc = css("--accent", mapBox.parentElement);
+  c.fillStyle = acc; c.strokeStyle = acc; c.lineWidth = 1.5;
+  for (const n of NODES) {
+    if (step.to !== "all" && step.to !== n.name) continue;
+    const q = curve(view, n);
+    let dot = -1;                                   /* 1 = at the hub, 0 = at the machine */
+    if (t >= 0.12 && t < 0.38) dot = 1 - ease((t - 0.12) / 0.26);
+    else if (t >= 0.58 && t < 0.8) dot = ease((t - 0.58) / 0.22);
+    if (dot >= 0) { const p = at(q, dot); c.globalAlpha = 1; c.beginPath(); c.arc(p.x, p.y, 3.6, 0, 7); c.fill(); }
+    if (t >= 0.38) {                                /* the machine is working */
+      c.globalAlpha = 1; c.beginPath(); c.arc(q.a.x, q.a.y, 4.6, 0, 7); c.fill();
+      if (t < 0.58 && !paused) { const w = ((t - 0.38) / 0.1) % 1;
+        c.globalAlpha = 1 - w; c.beginPath(); c.arc(q.a.x, q.a.y, 5 + 13 * w, 0, 7); c.stroke(); }
+      else if (step.to !== "all") { c.globalAlpha = 0.9; c.beginPath(); c.arc(q.a.x, q.a.y, 9, 0, 7); c.stroke(); }
+    }
+  }
   c.globalAlpha = 1;
   if (!paused && onScreen) raf = requestAnimationFrame(frame);
 }
-function play() { cancelAnimationFrame(raf); if (!paused && onScreen) raf = requestAnimationFrame(frame); else frame(performance.now()); }
+function play() { cancelAnimationFrame(raf); last = 0; if (!paused && onScreen) raf = requestAnimationFrame(frame); else frame(performance.now()); }
 
 pauseBtn.addEventListener("click", () => { paused = !paused; pauseBtn.textContent = paused ? "Play" : "Pause";
   pauseBtn.setAttribute("aria-pressed", String(paused)); play(); });
