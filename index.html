@@ -112,7 +112,8 @@ svg .q{fill:var(--ink2)}
 .pool .ret{padding-block:14px;font-size:15px;color:var(--ink2)}
 .pool .ret b{font:500 14px var(--mono);color:var(--ink)}
 .pool .free{font-size:13px;color:var(--ink2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.pool .cells i.pick{background:var(--free);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.pool .cells i.on{background:color-mix(in srgb,var(--ink) 62%,transparent)}
+.pool .cells i.pick{background:var(--accent);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 /* set it up */
 .steps{list-style:none;padding:0;margin:clamp(28px,4vw,44px) 0 0;display:grid;gap:18px;counter-reset:step}
 @media(min-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
