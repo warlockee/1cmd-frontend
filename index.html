@@ -88,6 +88,17 @@ svg .m{font-family:var(--mono);font-weight:500;font-size:13px}
 svg .q{fill:var(--ink2)}
 .cmd{font:500 clamp(17px,2.4vw,28px)/1.3 var(--mono);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;overflow-wrap:anywhere;margin-bottom:24px}
 .cmd b{font-weight:500;color:var(--accent-ink)}
+/* the pool, as an agent meets it */
+.panel.pool{display:grid;gap:0;padding:0;overflow:hidden}
+.pool .rows{gap:0}.pool .rows>*{padding-inline:9px}
+.pool .call{font:500 14px var(--mono);padding:12px 20px;background:var(--zone);border-bottom:1px solid var(--rule);color:var(--ink2)}
+.pool .call+.rows,.pool .ret{padding:4px 20px}
+.pool .call b{color:var(--ink);font-weight:500}
+.pool .call:not(:first-child){border-top:1px solid var(--rule)}
+.pool .ret{padding-block:14px;font-size:15px;color:var(--ink2)}
+.pool .ret b{font:500 14px var(--mono);color:var(--ink)}
+.pool .free{font-size:13px;color:var(--ink2);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.pool .cells i.pick{background:var(--free);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 /* set it up */
 .steps{list-style:none;padding:0;margin:clamp(28px,4vw,44px) 0 0;display:grid;gap:18px;counter-reset:step}
 @media(min-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -156,6 +167,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   <nav aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="32" cy="32" r="9"/><path d="M8 12 Q20 19 25 26M56 12 Q44 19 39 26M32 58 V42"/></g></svg>1cmd</a>
     <a href="#join">How it works</a>
+    <a href="#pool">For agents</a>
     <a href="#setup">Set it up</a>
     <a class="hide-s" href="https://github.com/warlockee/1cmd-ai/blob/main/docs/hub.md">Guide</a>
     <a href="https://github.com/warlockee/1cmd-ai">GitHub</a>
@@ -255,7 +267,31 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   </div>
 </section>
 
-<section class="band zone" id="setup" aria-labelledby="setup-h">
+<section class="band zone" id="pool" aria-labelledby="pool-h">
+  <div class="wrap split flip">
+    <div class="copy">
+      <h2 id="pool-h">To an agent, it is one pool.</h2>
+      <p>Once your machines are in, an agent on the hub does not get a list of hosts to log in to. It gets what is free right now: every GPU and its memory, and each machine's CPU, memory and disk.</p>
+      <p>It runs the work on the machine and the GPUs you name, including machines behind NAT. Nothing is scheduled behind your back: you choose, or you tell the agent how to choose.</p>
+      <p>The pool comes as MCP tools and as plain commands, and every Claude Code session on the hub starts out knowing them.</p>
+    </div>
+    <div>
+      <div class="panel pool" role="img" aria-label="An agent lists the pool: ca-4090x2 has 2 of 2 GPUs free, jp-l40sx4 has 1 of 4 free, in-l4x4 has none. It then runs a training job on the free GPU of jp-l40sx4.">
+        <div class="call">pool_list</div>
+        <div class="rows">
+          <span class="nm">ca-4090x2</span><span class="cells"><i></i><i></i></span><span class="free">2 of 2 free</span>
+          <span class="nm">jp-l40sx4</span><span class="cells"><i class="on"></i><i class="on"></i><i class="on"></i><i class="pick"></i></span><span class="free">1 of 4 free</span>
+          <span class="nm">in-l4x4</span><span class="cells"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="free">none free</span>
+        </div>
+        <div class="call">pool_run &nbsp;<b>jp-l40sx4</b> &nbsp;gpus <b>3</b> &nbsp;<b>python train.py</b></div>
+        <div class="ret">Running on <b>jp-l40sx4</b>, GPU 3. The other three were busy and were left alone.</div>
+      </div>
+      <p class="note">Sample pool, as an agent meets it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="setup" aria-labelledby="setup-h">
   <div class="wrap">
     <div class="copy">
       <h2 id="setup-h">You set it up yourself, in three steps.</h2>
