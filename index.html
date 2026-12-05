@@ -78,9 +78,15 @@ nav a:not(.brand):hover{color:var(--ink);text-decoration:underline;text-underlin
 .pause:hover{color:var(--ink);border-color:var(--ink)}
 .agent{position:absolute;left:var(--ax,50%);top:var(--ay,22%);transform:translate(-50%,-50%);width:340px;display:grid;gap:3px;
   padding:11px 14px 12px;border-radius:9px;background:var(--ink);color:var(--bg);font:500 13px/1.45 var(--mono);white-space:nowrap;overflow:hidden}
-.agent .a-who{font:500 12px/1.4 var(--text);opacity:.66}
+.agent .a-who{font:500 12px/1.4 var(--text);display:flex;justify-content:space-between;gap:12px}
+.agent .a-who span{opacity:.66}
+.agent .a-who #afree{font-variant-numeric:tabular-nums;transition:opacity .4s}
+.agent .a-cmd::after{content:"";display:inline-block;width:7px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--accent);animation:caret 1s steps(1) infinite}
+.agent.still .a-cmd::after{display:none}
+@keyframes caret{50%{opacity:0}}
 .agent .a-cmd::before{content:"\203A\00a0";color:var(--accent)}
-.agent .a-res{opacity:.8;min-height:1.45em}
+.agent .a-res{min-height:1.45em}
+.agent .a-res:not(:empty)::before{content:"\2192\00a0";color:var(--accent)}
 .map.narrow{height:calc(var(--map-h,200px) + 100px)}
 .map.narrow canvas{top:auto;height:var(--map-h,200px)}
 .map.narrow .agent{left:0;right:0;top:0;width:auto;transform:none;font-size:12px}
@@ -189,8 +195,8 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
     </div>
   </div>
   <div class="map" id="map">
-    <canvas id="world" role="img" aria-label="A world map. Machines on six continents are each wired to one hub. An agent on the hub lists the pool, then sends jobs out along the lines to the machines it picks and gets the results back."></canvas>
-    <div class="agent" aria-hidden="true"><span class="a-who">your agent, on your hub</span><span class="a-cmd" id="acmd"></span><span class="a-res" id="ares"></span></div>
+    <canvas id="world" role="img" aria-label="A world map. Machines on six continents are each wired to one hub. An agent on the hub lists the pool and finds 11 of 18 GPUs free. It starts four jobs on machines it picks, their GPUs light up one machine after another, and the results travel back to the agent."></canvas>
+    <div class="agent" id="agent" aria-hidden="true"><span class="a-who"><span>your agent, on your hub</span><span id="afree"></span></span><span class="a-cmd" id="acmd"></span><span class="a-res" id="ares"></span></div>
     <button class="pause" id="pause" type="button" aria-pressed="false">Pause</button>
   </div>
 </header>
@@ -350,22 +356,25 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
 const LAND = {cols:180, rows:68, step:2, lat0:78, b64:"AAAAACDB8////oAAZAAAAAAAAAAAAAAAAAANOIAI///wAAAAAA4ADf4AEAAAAAAADwAwAAP//gAAAAAGAAP/AACAAAAAAAHfzH+AP//gAAAAAMDd///8D4AAAH+gof8wvwF//gAAF4ABHf//////wQwf///wx9k8H/wAAAv/yf//////////ef//////ByH/AOAA/+P///////////AD/////5Q8D8AcAB8/f//////////+Af/////gHAB4AAAH5////////////8Av8f///gHkAAAAAH4H/////////+GAABAD///wH+AAAAMAw/////////8AYAACAB///8D+AAAAACh/////////4A4AAAABf///v/gAAAZD//////////0AwAAAAAP///n/wAAAXv///////////AgAAAAAL////4QAAAAf//////////9AAAAAAAD////48AAAD///////////8AAAAAAAD////9AAAAB//4fH//////4AAAAAAAD////kAAAAB9PwPf//////xgAAAAAAD////gAAAAPyjxHP/////+AAAAAAAAD///+AAAAAPCCf/v/////cCAAAAAAAB///8AAAAAPAxP/H////+EAAAAAAAAB///8AAAAAA+AA///////GMAAAAAAAAf//4AAAAAH+AA///////AgAAAAAAAAP//wAAAAAf/zB///////hAAAAAAAAAL/5gAAAAAf////f/////gAAAAAAAAAH+AQAAAAA///+/P/////AAAAAAAAAAB+AQAAAAB///+/h/////AAAAAAAAAAA+AAAAAAD////f+D///+gAAAAAAAAAAeAIAAAAD////P/B/7/wAAAAAAAAAAAfEGAAAAD////v+A/h+AAAAAAAAAAAAH8EIAAAD////n8AfB+AgAAAAAAAAAABcAAAAAD////3wAeBfAgAAAAAAAAAAAPABAAAD////7AAcAfgwAAAAAAAAAAABAAAAAD////8AAMCXgIAAAAAAAAAAAAD+AAAB/////gAMAQAQAAAAAAAAAAAAX/AAAA/////gACAQCYAAAAAAAAAAAAH/gAAAfv///AAAAICoAAAAAAAAAAAAH/8AAAAB///AAAAsGAAAAAAAAAAAAAH/+AAAAB//+AAAAcOAAAAAAAAAAAAAP/8AAAAB//4AAAAMeAAAAAAAAAAAAAP//wAAAB//wAAAAMcgkQAAAAAAAAAAf//+AAAA//wAAAAGEA/AAAAAAAAAAAf///AAAA//gAAAAAAAH9AAAAAAAAAAP///gAAAf/wAAAAAYAHQwAAAAAAAAAH///AAAAf/wAAAAAAAAMAAAAAAAAAAH//+AAAAf/wAAAAAAAhAAAAAAAAAAAD//8AAAA//wgAAAAAFxAAAAAAAAAAAB//+AAAA//xgAAAAAP5gAAAAAAAAAAAf/8AAAA//DgAAAAAf/gAAAAAAAAAAAf/8AAAAf+DAAAAAA//wAAAAAAAAAAAf/8AAAAf/DAAAAAH//4AAAAAAAAAAAf/gAAAAf/DAAAAAH//8AAAAAAAAAAAf/AAAAAf8AAAAAAH//+AAAAAAAAAAA//AAAAAP8AAAAAAH//+AAAAAAAAAAA/+AAAAAH4AAAAAAH//+AAAAAAAAAAA/8AAAAAH4AAAAAAD8/8AAAAAAAAAAA/4AAAAAHAAAAAAAHAH8AAAAAAAAAAA/gAAAAAAAAAAAAAAAL4AAAAAAAAAAB/gAAAAAAAAAAAAAAADQAGAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAQAIAAAAAAAAB4AAAAAAAAAAAAAAAAAAAwAAAAAAAADwAAAAAAAAAAAAAAAAAABgAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAACwgAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"};
 const HUB = {name:"hub", lon:8.7, lat:50.1};
 const NODES = [
-  {name:"ca-4090x2", lon:-79.4, lat:43.7, side:"l"},
-  {name:"br-t4x4",   lon:-46.6, lat:-23.5, side:"b"},
-  {name:"za-a10x1",  lon:18.4,  lat:-33.9, side:"b", wall:true},
-  {name:"in-l4x4",   lon:77.6,  lat:13.0, side:"b", wall:true},
-  {name:"hk-3090x2", lon:114.2, lat:22.3, side:"r"},
-  {name:"jp-l40sx4", lon:139.7, lat:35.7, side:"r"},
-  {name:"au-4090x1", lon:151.2, lat:-33.9, side:"b"}
+  {name:"ca-4090x2", lon:-79.4, lat:43.7, side:"l", gpus:2, held:0},
+  {name:"br-t4x4",   lon:-46.6, lat:-23.5, side:"b", gpus:4, held:0},
+  {name:"za-a10x1",  lon:18.4,  lat:-33.9, side:"b", wall:true, gpus:1, held:0},
+  {name:"in-l4x4",   lon:77.6,  lat:13.0, side:"b", wall:true, gpus:4, held:4},
+  {name:"hk-3090x2", lon:114.2, lat:22.3, side:"r", gpus:2, held:0},
+  {name:"jp-l40sx4", lon:139.7, lat:35.7, side:"r", gpus:4, held:3},
+  {name:"au-4090x1", lon:151.2, lat:-33.9, side:"b", gpus:1, held:0}
 ];
+/* One loop: the agent looks at the pool, puts four jobs on free GPUs, then the results come home. */
 const STEPS = [
-  {call:"pool_list", to:"all", res:"7 machines, 11 GPUs free"},
-  {call:"pool_run jp-l40sx4 python train.py", to:"jp-l40sx4", res:"running on GPU 3"},
-  {call:"pool_run ca-4090x2 python eval.py", to:"ca-4090x2", res:"exit 0, 41 s"},
-  {call:"pool_run hk-3090x2 pytest -q", to:"hk-3090x2", res:"212 passed, exit 0"},
-  {call:"pool_run br-t4x4 python embed.py", to:"br-t4x4", res:"exit 0, 2 min"}
+  {call:"pool_list", list:true, res:"7 machines, 11 GPUs free"},
+  {call:"pool_run jp-l40sx4 python train.py", to:"jp-l40sx4", take:1, res:"running on GPU 3"},
+  {call:"pool_run ca-4090x2 python eval.py", to:"ca-4090x2", take:2, res:"running on 2 GPUs"},
+  {call:"pool_run br-t4x4 python embed.py", to:"br-t4x4", take:4, res:"running on 4 GPUs"},
+  {call:"pool_run hk-3090x2 pytest -q", to:"hk-3090x2", take:2, res:"running on 2 GPUs"},
+  {call:"", collect:true, res:"4 jobs finished, results are back"}
 ];
-const STEP_MS = 4800;
+const RUNS = STEPS.filter(s => s.to), TOTAL = NODES.reduce((a, n) => a + n.gpus, 0), HELD = NODES.reduce((a, n) => a + n.held, 0);
+const STEP_MS = 4400;
 const bits = (() => { const s = atob(LAND.b64), out = new Uint8Array(LAND.cols * LAND.rows);
   for (let i = 0; i < out.length; i++) out[i] = (s.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return out; })();
 
@@ -375,7 +384,7 @@ function css(v, scope) { (scope || document.body).append(probe); probe.style.col
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const mapBox = document.getElementById("map"), canvas = document.getElementById("world"), pauseBtn = document.getElementById("pause");
-const aCmd = document.getElementById("acmd"), aRes = document.getElementById("ares");
+const aCmd = document.getElementById("acmd"), aRes = document.getElementById("ares"), aFree = document.getElementById("afree"), card = document.getElementById("agent");
 let view = null, still = null, paused = reduce.matches, onScreen = true, raf = 0, clock = 0, last = 0;
 
 function layout() {
@@ -419,8 +428,6 @@ function drawStill() {
       g.beginPath(); g.arc(view.x(lon), view.y(lat), r, 0, 7); g.fill();
     }
   }
-  g.globalAlpha = 0.9; g.strokeStyle = acc; g.lineWidth = 1.5;
-  for (const n of NODES) { const q = curve(view, n); g.beginPath(); g.moveTo(q.a.x, q.a.y); g.quadraticCurveTo(q.c.x, q.c.y, q.b.x, q.b.y); g.stroke(); }
   g.globalAlpha = 1;
   const fs = view.narrow ? 11 : 13;
   g.font = "500 " + fs + "px 'JetBrains Mono', ui-monospace, monospace";
@@ -433,6 +440,7 @@ function drawStill() {
     g.fillStyle = ink; g.beginPath(); g.arc(px, py, 3.6, 0, 7); g.fill();
     if (n.wall) { g.strokeStyle = ink; g.lineWidth = 1.5; const s = 9;
       g.beginPath(); g.moveTo(px - 3, py - s); g.lineTo(px - s, py - s); g.lineTo(px - s, py + s); g.lineTo(px + s, py + s); g.lineTo(px + s, py - s); g.lineTo(px + 3, py - s); g.stroke(); }
+    n.cells = null;
     if (show && !show[n.name]) continue;
     const side = show ? show[n.name] : n.side;
     const tw = g.measureText(n.name).width, off = n.wall ? 15 : 9;
@@ -444,6 +452,8 @@ function drawStill() {
     if (al === "left") tx = Math.min(tx, W - tw - 4);
     if (al === "right") tx = Math.max(tx, tw + 4);
     g.textAlign = al; label(n.name, tx, ty);
+    if (!view.narrow) { const cw = n.gpus * 8 + (n.gpus - 1) * 3;
+      n.cells = {x: al === "left" ? tx : al === "right" ? tx - cw : tx - cw / 2, y: ty + fs * 0.5 + 6}; }
   }
   const hx = view.x(HUB.lon), hy = view.y(HUB.lat);
   mapBox.style.setProperty("--ax", hx + "px"); mapBox.style.setProperty("--ay", hy + "px");
@@ -453,33 +463,77 @@ function drawStill() {
   frame(performance.now());
 }
 
-const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
-function say(el, text) { if (el.textContent !== text) el.textContent = text; }
+const clamp = u => Math.max(0, Math.min(1, u));
+const ease = u => { u = clamp(u); return u * u * (3 - 2 * u); };
+function say(el, text) { if (el.textContent !== text) { el.textContent = text; return true; } return false; }
+/* How many of a machine's GPUs the agent is running on, at step i, time t (fractional while they fill). */
+function mine(n, i, t) {
+  const k = RUNS.findIndex(r => r.to === n.name); if (k < 0) return 0;
+  const j = STEPS.indexOf(RUNS[k]), take = RUNS[k].take;
+  if (STEPS[i].collect) return take * (1 - clamp((t - 0.1 - 0.13 * k) / 0.1));
+  return i > j ? take : i === j ? take * clamp((t - 0.42) / 0.18) : 0;
+}
+/* Where the signal is on a machine's line: head 1 = at the hub, 0 = at the machine; dir +1 = homeward. */
+function signal(n, i, t) {
+  const s = STEPS[i];
+  if (s.collect) { const k = RUNS.findIndex(r => r.to === n.name), u = (t - 0.1 - 0.13 * k) / 0.3;
+    return k >= 0 && u >= 0 && u < 1 ? {head: ease(u), dir: 1} : null; }
+  if (!s.list && s.to !== n.name) return null;
+  if (t >= 0.14 && t < 0.42) return {head: 1 - ease((t - 0.14) / 0.28), dir: -1};
+  if (t >= 0.56 && t < 0.8) return {head: ease((t - 0.56) / 0.24), dir: 1};
+  return {head: -1, dir: 0};
+}
 function frame(now) {
   if (!still) return;
   if (!paused && last) clock += Math.max(0, Math.min(100, now - last));
   last = now;
-  const i = paused ? 1 : Math.floor(clock / STEP_MS) % STEPS.length, t = paused ? 0.7 : (clock % STEP_MS) / STEP_MS;
-  const step = STEPS[i];
-  say(aCmd, paused ? step.call : step.call.slice(0, Math.ceil(step.call.length * Math.min(1, t / 0.1))));
-  say(aRes, paused || t >= 0.8 ? "\u2192 " + step.res : "");
+  const i = paused ? 2 : Math.floor(clock / STEP_MS) % STEPS.length, t = paused ? 0.68 : (clock % STEP_MS) / STEP_MS;
+  const step = STEPS[i], hero = mapBox.parentElement;
+  card.classList.toggle("still", paused);
+  say(aCmd, paused ? step.call : step.call.slice(0, Math.ceil(step.call.length * clamp(t / 0.12))));
+  if (say(aRes, paused || t >= 0.8 ? step.res : "") && aRes.textContent && !paused && card.animate)
+    card.animate([{boxShadow: "0 0 0 0 rgba(255,79,0,.6)"}, {boxShadow: "0 0 0 14px rgba(255,79,0,0)"}], {duration: 800, easing: "ease-out"});
+  const used = NODES.reduce((a, n) => a + mine(n, i, t), 0), known = i > 0 || t >= 0.8;
+  say(aFree, (TOTAL - HELD - Math.round(used)) + " of " + TOTAL + " GPUs free"); aFree.style.opacity = known ? ".66" : "0";
+
   const c = canvas.getContext("2d"), dpr = canvas.width / view.W;
-  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(still, 0, 0);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height);
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const acc = css("--accent", mapBox.parentElement);
-  c.fillStyle = acc; c.strokeStyle = acc; c.lineWidth = 1.5;
-  for (const n of NODES) {
-    if (step.to !== "all" && step.to !== n.name) continue;
-    const q = curve(view, n);
-    let dot = -1;                                   /* 1 = at the hub, 0 = at the machine */
-    if (t >= 0.12 && t < 0.38) dot = 1 - ease((t - 0.12) / 0.26);
-    else if (t >= 0.58 && t < 0.8) dot = ease((t - 0.58) / 0.22);
-    if (dot >= 0) { const p = at(q, dot); c.globalAlpha = 1; c.beginPath(); c.arc(p.x, p.y, 3.6, 0, 7); c.fill(); }
-    if (t >= 0.38) {                                /* the machine is working */
-      c.globalAlpha = 1; c.beginPath(); c.arc(q.a.x, q.a.y, 4.6, 0, 7); c.fill();
-      if (t < 0.58 && !paused) { const w = ((t - 0.38) / 0.1) % 1;
-        c.globalAlpha = 1 - w; c.beginPath(); c.arc(q.a.x, q.a.y, 5 + 13 * w, 0, 7); c.stroke(); }
-      else if (step.to !== "all") { c.globalAlpha = 0.9; c.beginPath(); c.arc(q.a.x, q.a.y, 9, 0, 7); c.stroke(); }
+  const acc = css("--accent", hero), ink = css("--ink", hero), field = css("--field", hero);
+  const breathe = paused ? 1 : 0.82 + 0.18 * Math.sin(now / 420);
+  /* lines first, under the map's labels: faint when idle, lit while they carry something */
+  c.strokeStyle = acc; c.lineCap = "round";
+  const state = NODES.map(n => { const q = curve(view, n), sig = signal(n, i, t), m = mine(n, i, t);
+    const busy = sig ? (sig.head >= 0 ? 1 : Math.min(1, clamp((t - 0.1) / 0.05), clamp((0.9 - t) / 0.08))) : 0;
+    const lit = Math.max(busy, Math.min(1, m));
+    c.globalAlpha = 0.26 + 0.64 * lit; c.lineWidth = 1.25 + 0.5 * lit;
+    c.beginPath(); c.moveTo(q.a.x, q.a.y); c.quadraticCurveTo(q.c.x, q.c.y, q.b.x, q.b.y); c.stroke();
+    return {n, q, sig, m}; });
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(still, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const {n, q, sig, m} of state) {
+    if (n.cells) {                                   /* its GPUs: taken by others, run by the agent, or free */
+      const {x, y} = n.cells, w = n.gpus * 11 - 3;
+      c.globalAlpha = 0.9; c.fillStyle = field; c.beginPath(); c.roundRect(x - 4, y - 4, w + 8, 16, 4); c.fill();
+      for (let k = 0; k < n.gpus; k++) { const cx = x + k * 11, own = clamp(m - (k - n.held));
+        c.beginPath(); c.roundRect(cx, y, 8, 8, 2);
+        if (k < n.held) { c.globalAlpha = 0.62; c.fillStyle = ink; c.fill(); }
+        else { c.globalAlpha = 0.45; c.strokeStyle = ink; c.lineWidth = 1; c.stroke();
+          if (own > 0) { c.globalAlpha = own * breathe; c.fillStyle = acc; c.shadowColor = acc; c.shadowBlur = 8 * own; c.fill(); c.shadowBlur = 0; } }
+      }
+    }
+    c.fillStyle = acc; c.strokeStyle = acc;
+    if (m > 0) { const on = Math.min(1, m);          /* a machine working for the agent */
+      c.globalAlpha = on; c.beginPath(); c.arc(q.a.x, q.a.y, 4.8, 0, 7); c.fill();
+      c.globalAlpha = 0.5 * on * breathe; c.lineWidth = 1.5; c.beginPath(); c.arc(q.a.x, q.a.y, 9.5, 0, 7); c.stroke(); }
+    if (sig && !STEPS[i].collect && t >= 0.42 && t < 0.66 && !paused) {      /* the call lands */
+      for (const lag of [0, 0.08]) { const w = (t - 0.42 - lag) / 0.16; if (w < 0 || w > 1) continue;
+        c.globalAlpha = Math.pow(1 - w, 1.6); c.lineWidth = 1.5; c.beginPath(); c.arc(q.a.x, q.a.y, 5 + 20 * ease(w), 0, 7); c.stroke(); }
+    }
+    if (sig && sig.head >= 0) {                      /* the signal, with a tail behind it */
+      for (let k = 44; k >= 0; k--) { const u = sig.head - sig.dir * k * 0.004; if (u < 0 || u > 1) continue;
+        const p = at(q, u), f = 1 - k / 45;
+        c.globalAlpha = k ? f * f * 0.55 : 1; if (!k) { c.shadowColor = acc; c.shadowBlur = 14; }
+        c.beginPath(); c.arc(p.x, p.y, 1.2 + 2.8 * f, 0, 7); c.fill(); c.shadowBlur = 0; }
     }
   }
   c.globalAlpha = 1;
