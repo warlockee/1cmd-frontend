@@ -1,2766 +1,491 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TTRDQZ12EM"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-TTRDQZ12EM');
-  </script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OneCmd -- AI-Powered Terminal Manager</title>
-  <meta name="description" content="Manage all your AI agents from one chat. Claude, Codex, Gemini -- OneCmd watches them all, coordinates work, and reports back. Self-hosted, open-source.">
-  <meta name="keywords" content="AI agent manager, Claude, Codex, Gemini, terminal manager, Telegram, Slack, self-hosted, devops, automation">
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="OneCmd -- Manage All Your AI Agents From One Chat">
-  <meta property="og:description" content="You have 10 AI agents running. Who's managing them? OneCmd is your digital twin that watches Claude, Codex, Gemini and reports back.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://1cmd.ai">
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="OneCmd -- Manage All Your AI Agents From One Chat">
-  <meta name="twitter:description" content="You have 10 AI agents running. Who's managing them? OneCmd watches Claude, Codex, Gemini and reports back.">
-
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1F916;</text></svg>">
-
-  <style>
-    /* ========== Reset & Base ========== */
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --bg-primary: #0a0e17;
-      --bg-secondary: #111827;
-      --bg-card: #1a2233;
-      --bg-code: #0d1117;
-      --text-primary: #e2e8f0;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --accent: #38bdf8;
-      --accent-hover: #7dd3fc;
-      --accent-dim: #0c4a6e;
-      --green: #4ade80;
-      --green-dim: #166534;
-      --yellow: #fbbf24;
-      --red: #f87171;
-      --border: #1e293b;
-      --font-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
-      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-      color: var(--accent);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    a:hover {
-      color: var(--accent-hover);
-    }
-
-    /* ========== Layout ========== */
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    section {
-      padding: 80px 0;
-    }
-
-    /* ========== Navigation ========== */
-    nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 100;
-      background: rgba(10, 14, 23, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
-    }
-
-    nav .container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 56px;
-    }
-
-    .nav-logo {
-      font-family: var(--font-mono);
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .nav-logo span {
-      color: var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 28px;
-      align-items: center;
-    }
-
-    .nav-links a {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--text-primary);
-    }
-
-    .nav-github {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
-      padding: 6px 14px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--text-primary) !important;
-      transition: border-color 0.2s;
-    }
-
-    .nav-github:hover {
-      border-color: var(--accent);
-    }
-
-    .nav-github svg {
-      width: 18px;
-      height: 18px;
-      fill: var(--text-primary);
-    }
-
-    /* Mobile nav toggle */
-    .nav-toggle {
-      display: none;
-      background: none;
-      border: none;
-      color: var(--text-primary);
-      font-size: 1.5rem;
-      cursor: pointer;
-    }
-
-    /* ========== Hero ========== */
-    .hero {
-      padding-top: 140px;
-      padding-bottom: 80px;
-      text-align: center;
-    }
-
-    .hero-badge {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      color: var(--green);
-      background: var(--green-dim);
-      padding: 4px 14px;
-      border-radius: 20px;
-      margin-bottom: 24px;
-      border: 1px solid rgba(74, 222, 128, 0.2);
-    }
-
-    .hero h1 {
-      font-family: var(--font-mono);
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 700;
-      line-height: 1.2;
-      margin-bottom: 20px;
-    }
-
-    .hero h1 .accent {
-      color: var(--accent);
-    }
-
-    .hero p {
-      font-size: 1.15rem;
-      color: var(--text-secondary);
-      max-width: 600px;
-      margin: 0 auto 40px;
-    }
-
-    .hero-install {
-      display: inline-block;
-      max-width: 100%;
-    }
-
-    /* ========== Code Blocks ========== */
-    .code-block {
-      background: var(--bg-code);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 20px;
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      color: var(--green);
-      text-align: left;
-      position: relative;
-      overflow-x: auto;
-    }
-
-    .code-block .prompt {
-      color: var(--accent);
-      user-select: none;
-    }
-
-    .code-block .comment {
-      color: var(--text-muted);
-    }
-
-    .code-block .flag {
-      color: var(--yellow);
-    }
-
-    .copy-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-family: var(--font-mono);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .copy-btn:hover {
-      color: var(--text-primary);
-      border-color: var(--accent);
-    }
-
-    .copy-btn.copied {
-      color: var(--green);
-      border-color: var(--green);
-    }
-
-    /* ========== Demo Section ========== */
-    .demo {
-      background: var(--bg-secondary);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .demo-split {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 0;
-      max-width: 1000px;
-      margin: 0 auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--bg-code);
-      height: 520px;
-    }
-
-    /* --- Messenger (left) --- */
-    .messenger {
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-primary);
-      min-height: 0;
-    }
-
-    .messenger-header {
-      background: var(--bg-card);
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .messenger-avatar {
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(135deg, var(--accent), #818cf8);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-      flex-shrink: 0;
-    }
-
-    .messenger-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .messenger-name {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .messenger-status {
-      font-size: 0.7rem;
-      color: var(--green);
-    }
-
-    .messenger-body {
-      flex: 1;
-      padding: 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 0;
-    }
-
-    .msg {
-      max-width: 88%;
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      opacity: 0;
-      transform: translateY(8px);
-      animation: msgIn 0.3s forwards;
-    }
-
-    .msg-user {
-      align-self: flex-end;
-      background: #1d4ed8;
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg-bot {
-      align-self: flex-start;
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg-bot .msg-label {
-      font-size: 0.65rem;
-      color: var(--accent);
-      font-family: var(--font-mono);
-      margin-bottom: 3px;
-      display: block;
-    }
-
-    .msg-typing {
-      align-self: flex-start;
-      background: var(--bg-card);
-      color: var(--text-muted);
-      border-bottom-left-radius: 4px;
-      font-style: italic;
-    }
-
-    .msg pre {
-      background: var(--bg-code);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 6px 8px;
-      margin-top: 5px;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      line-height: 1.45;
-      overflow-x: auto;
-      white-space: pre;
-      color: var(--text-secondary);
-    }
-
-    @keyframes msgIn {
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .messenger-input {
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-card);
-    }
-
-    .messenger-input-field {
-      flex: 1;
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 7px 14px;
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      color: var(--text-primary);
-      min-height: 34px;
-    }
-
-    .messenger-input-field.typing {
-      color: var(--text-primary);
-    }
-
-    .messenger-send {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: none;
-      color: #fff;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: default;
-    }
-
-    /* --- Terminals (right) --- */
-    .terminals-stack {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .mini-term {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .mini-term + .mini-term {
-      border-top: 1px solid var(--border);
-    }
-
-    .mini-term-glow {
-      box-shadow: inset 0 0 0 1px var(--accent), 0 0 16px rgba(56, 189, 248, 0.2);
-      transition: box-shadow 0.3s ease-in;
-    }
-
-    .mini-term:not(.mini-term-glow) {
-      transition: box-shadow 1.8s ease-out;
-    }
-
-    .mini-term-glow .mini-term-bar {
-      background: rgba(56, 189, 248, 0.08);
-      transition: background 0.3s ease-in;
-    }
-
-    .mini-term:not(.mini-term-glow) .mini-term-bar {
-      transition: background 1.8s ease-out;
-    }
-
-    .mini-term-bar {
-      background: var(--bg-card);
-      padding: 5px 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .mini-term-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-    .mini-term-dot.red { background: #ff5f56; }
-    .mini-term-dot.yellow { background: #ffbd2e; }
-    .mini-term-dot.green { background: #27c93f; }
-
-    .mini-term-title {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-left: 4px;
-      flex: 1;
-    }
-
-    .mini-term-badge {
-      font-family: var(--font-mono);
-      font-size: 0.6rem;
-      padding: 1px 6px;
-      border-radius: 3px;
-      border: 1px solid;
-    }
-
-    .badge-claude {
-      color: #c4a7ff;
-      border-color: rgba(196, 167, 255, 0.3);
-      background: rgba(196, 167, 255, 0.08);
-    }
-
-    .badge-codex {
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.3);
-      background: rgba(74, 222, 128, 0.08);
-    }
-
-    .badge-shell {
-      color: var(--yellow);
-      border-color: rgba(251, 191, 36, 0.3);
-      background: rgba(251, 191, 36, 0.08);
-    }
-
-    .mini-term-body {
-      flex: 1;
-      padding: 8px 12px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      line-height: 1.55;
-      color: var(--text-secondary);
-      overflow-y: auto;
-      white-space: pre;
-      background: var(--bg-code);
-      min-height: 0;
-    }
-
-    .mini-term-body .term-line {
-      opacity: 0;
-      animation: termLineIn 0.2s forwards;
-    }
-
-    .term-cursor {
-      display: inline-block;
-      width: 7px;
-      height: 13px;
-      background: var(--text-secondary);
-      animation: blink 1s step-end infinite;
-      vertical-align: text-bottom;
-    }
-
-    .term-highlight {
-      color: var(--green);
-    }
-
-    .term-accent {
-      color: var(--accent);
-    }
-
-    .term-warn {
-      color: var(--yellow);
-    }
-
-    .term-purple {
-      color: #c4a7ff;
-    }
-
-    .term-dim {
-      color: var(--text-muted);
-    }
-
-    @keyframes termLineIn {
-      to { opacity: 1; }
-    }
-
-    @keyframes blink {
-      50% { opacity: 0; }
-    }
-
-    /* --- Mobile: stack vertically --- */
-    @media (max-width: 768px) {
-      .demo-split {
-        grid-template-columns: 1fr;
-        height: auto;
-        max-height: none;
-      }
-
-      .messenger {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        height: 350px;
-      }
-
-      .terminals-stack {
-        height: 400px;
-      }
-    }
-
-    /* ========== Admin UI Showcase ========== */
-    #admin-ui {
-      background: var(--bg-secondary);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ui-showcase {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    .ui-tabs {
-      display: flex;
-      gap: 4px;
-      margin-bottom: -1px;
-      position: relative;
-      z-index: 2;
-      overflow-x: auto;
-      padding-bottom: 1px;
-    }
-
-    .ui-tab {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: 8px 8px 0 0;
-      padding: 8px 18px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-
-    .ui-tab:hover {
-      color: var(--text-secondary);
-      background: var(--bg-secondary);
-    }
-
-    .ui-tab.active {
-      background: var(--bg-code);
-      color: var(--accent);
-      border-bottom-color: var(--bg-code);
-    }
-
-    .ui-window {
-      border: 1px solid var(--border);
-      border-radius: 0 8px 8px 8px;
-      background: var(--bg-code);
-      overflow: hidden;
-    }
-
-    .ui-titlebar {
-      background: var(--bg-card);
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ui-url {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      background: var(--bg-primary);
-      padding: 3px 12px;
-      border-radius: 4px;
-      margin-left: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .ui-panel {
-      display: none;
-      padding: 20px;
-      min-height: 340px;
-      animation: uiFadeIn 0.3s ease;
-    }
-
-    .ui-panel.active {
-      display: block;
-    }
-
-    @keyframes uiFadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* --- Terminals Tab --- */
-    .ui-term-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 14px;
-    }
-
-    .ui-term-card {
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      transition: border-color 0.2s;
-    }
-
-    .ui-term-card:hover {
-      border-color: var(--accent-dim);
-    }
-
-    .ui-term-active {
-      border-color: var(--accent-dim);
-      box-shadow: 0 0 0 1px var(--accent-dim);
-    }
-
-    .ui-term-card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ui-term-status {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .ui-term-status.on {
-      background: var(--green);
-      box-shadow: 0 0 4px var(--green);
-    }
-
-    .ui-term-label {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-primary);
-      flex: 1;
-    }
-
-    .ui-term-preview {
-      padding: 8px 10px;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      line-height: 1.5;
-      color: var(--text-secondary);
-      min-height: 105px;
-    }
-
-    .ui-term-input-row {
-      display: flex;
-      border-top: 1px solid var(--border);
-    }
-
-    .ui-term-input {
-      flex: 1;
-      background: var(--bg-card);
-      border: none;
-      padding: 6px 8px;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-primary);
-      outline: none;
-    }
-
-    .ui-term-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .ui-term-send-btn {
-      background: var(--bg-card);
-      border-left: 1px solid var(--border);
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-    }
-
-    .ui-term-new {
-      border-style: dashed;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 170px;
-      cursor: pointer;
-      opacity: 0.5;
-      transition: opacity 0.2s;
-    }
-
-    .ui-term-new:hover {
-      opacity: 0.8;
-    }
-
-    .ui-term-plus {
-      font-size: 1.8rem;
-      color: var(--text-muted);
-      line-height: 1;
-    }
-
-    .ui-term-plus-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-
-    /* --- Shared UI Components --- */
-    .ui-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .ui-toolbar-title {
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      color: var(--text-primary);
-    }
-
-    .ui-btn-sm {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      padding: 5px 12px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    .ui-btn-sm.ui-btn-accent {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .ui-btn-sm.ui-btn-green {
-      background: var(--green-dim);
-      border-color: var(--green);
-      color: var(--green);
-    }
-
-    .ui-btn-xs {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      padding: 2px 8px;
-      border-radius: 3px;
-      border: 1px solid var(--accent);
-      background: transparent;
-      color: var(--accent);
-      cursor: pointer;
-    }
-
-    .ui-badge {
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      padding: 2px 7px;
-      border-radius: 3px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .ui-badge-green  { background: rgba(74,222,128,0.1); color: var(--green); border: 1px solid rgba(74,222,128,0.25); }
-    .ui-badge-blue   { background: rgba(56,189,248,0.1); color: var(--accent); border: 1px solid rgba(56,189,248,0.25); }
-    .ui-badge-gray   { background: rgba(100,116,139,0.1); color: var(--text-muted); border: 1px solid rgba(100,116,139,0.25); }
-
-    .ui-mono { font-family: var(--font-mono); font-size: 0.75rem; }
-    .ui-dim  { color: var(--text-muted); }
-
-    /* --- Table --- */
-    .ui-table {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .ui-table-head {
-      display: flex;
-      padding: 8px 14px;
-      background: var(--bg-card);
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ui-table-row {
-      display: flex;
-      padding: 10px 14px;
-      font-size: 0.8rem;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      transition: background 0.15s;
-    }
-
-    .ui-table-row:last-child {
-      border-bottom: none;
-    }
-
-    .ui-table-row:hover {
-      background: rgba(56,189,248,0.03);
-    }
-
-    .ui-table-row-draft {
-      opacity: 0.65;
-    }
-
-    .ui-col-grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ui-col-md   { width: 110px; flex-shrink: 0; text-align: center; }
-    .ui-col-sm   { width: 70px; flex-shrink: 0; text-align: center; }
-
-    /* --- Editor Tab --- */
-    .ui-editor-layout {
-      display: grid;
-      grid-template-columns: 180px 1fr;
-      gap: 0;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      min-height: 300px;
-    }
-
-    .ui-editor-sidebar {
-      background: var(--bg-card);
-      border-right: 1px solid var(--border);
-      padding: 10px 0;
-    }
-
-    .ui-editor-file {
-      padding: 6px 14px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .ui-editor-file:hover {
-      background: rgba(56,189,248,0.05);
-    }
-
-    .ui-editor-file.active {
-      background: rgba(56,189,248,0.08);
-      color: var(--accent);
-      border-left: 2px solid var(--accent);
-    }
-
-    .ui-editor-file-section {
-      padding: 12px 14px 4px;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .ui-editor-memory {
-      padding: 4px 14px 4px 20px;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      font-style: italic;
-    }
-
-    .ui-editor-main {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .ui-editor-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 14px;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ui-editor-filename {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .ui-editor-code {
-      flex: 1;
-      padding: 10px 0;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      line-height: 1.7;
-    }
-
-    .ui-code-line {
-      padding: 0 14px 0 0;
-      display: flex;
-    }
-
-    .ui-code-line:hover {
-      background: rgba(56,189,248,0.03);
-    }
-
-    .ui-ln {
-      display: inline-block;
-      width: 36px;
-      text-align: right;
-      padding-right: 12px;
-      color: var(--text-muted);
-      user-select: none;
-      flex-shrink: 0;
-    }
-
-    .ui-code-heading { color: var(--accent); font-weight: 600; }
-    .ui-code-list    { color: var(--text-secondary); }
-    .ui-code-key     { color: var(--yellow); }
-    .ui-code-cursor  { min-height: 1.2em; }
-
-    /* --- Hooks Tab --- */
-    .ui-hooks-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .ui-hook-card {
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-    }
-
-    .ui-hook-card-add {
-      border-style: dashed;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 140px;
-      opacity: 0.5;
-      cursor: pointer;
-    }
-
-    .ui-hook-card-add:hover { opacity: 0.8; }
-
-    .ui-hook-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .ui-hook-icon {
-      font-family: var(--font-mono);
-      font-size: 1.1rem;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .ui-hook-repo {
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      color: var(--text-primary);
-    }
-
-    .ui-hook-branch {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--text-muted);
-    }
-
-    .ui-hook-cmd {
-      background: var(--bg-code);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      font-size: 0.7rem;
-      overflow-x: auto;
-    }
-
-    .ui-hook-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    .ui-hook-last { margin-left: auto; }
-
-    /* --- Connectors Tab --- */
-    .ui-connectors-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
-    .ui-connector-card {
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px;
-    }
-
-    .ui-connector-soon {
-      opacity: 0.45;
-    }
-
-    .ui-connector-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .ui-connector-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      flex-shrink: 0;
-    }
-
-    .ui-connector-tg { background: linear-gradient(135deg, #2AABEE, #229ED9); color: #fff; }
-    .ui-connector-sl { background: linear-gradient(135deg, #611f69, #4A154B); color: #fff; font-weight: 700; }
-    .ui-connector-dc { background: linear-gradient(135deg, #5865F2, #4752C4); }
-
-    .ui-connector-name {
-      font-family: var(--font-mono);
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .ui-connector-detail {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .ui-connector-stats {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ui-stat {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .ui-stat-val {
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .ui-stat-lbl {
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .ui-connector-flags {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .ui-flag {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      padding: 2px 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      color: var(--text-muted);
-    }
-
-    /* --- Mobile --- */
-    @media (max-width: 768px) {
-      .ui-tabs { gap: 2px; }
-      .ui-tab { padding: 6px 10px; font-size: 0.7rem; }
-      .ui-term-grid { grid-template-columns: 1fr; }
-      .ui-editor-layout { grid-template-columns: 1fr; }
-      .ui-editor-sidebar { border-right: none; border-bottom: 1px solid var(--border); }
-      .ui-hooks-grid { grid-template-columns: 1fr; }
-      .ui-connectors-grid { grid-template-columns: 1fr; }
-      .ui-table-head, .ui-table-row { font-size: 0.7rem; }
-      .ui-col-md { width: 80px; }
-    }
-
-    .section-title {
-      font-family: var(--font-mono);
-      font-size: 1.6rem;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    .section-subtitle {
-      text-align: center;
-      color: var(--text-secondary);
-      margin-bottom: 48px;
-      font-size: 1.05rem;
-    }
-
-    /* ========== Features ========== */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-    }
-
-    .feature-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 28px;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-
-    .feature-card:hover {
-      border-color: var(--accent-dim);
-      transform: translateY(-2px);
-    }
-
-    .feature-icon {
-      font-size: 1.8rem;
-      margin-bottom: 14px;
-      display: block;
-    }
-
-    .feature-card h3 {
-      font-family: var(--font-mono);
-      font-size: 1.05rem;
-      margin-bottom: 10px;
-    }
-
-    .feature-card p {
-      color: var(--text-secondary);
-      font-size: 0.92rem;
-      line-height: 1.6;
-    }
-
-    /* ========== How It Works ========== */
-    .how-it-works {
-      background: var(--bg-secondary);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .platform-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-    }
-
-    .platform-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 32px;
-    }
-
-    .platform-card h3 {
-      font-family: var(--font-mono);
-      font-size: 1.1rem;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .platform-card ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .platform-card li {
-      color: var(--text-secondary);
-      font-size: 0.92rem;
-      padding-left: 20px;
-      position: relative;
-    }
-
-    .platform-card li::before {
-      content: '>';
-      position: absolute;
-      left: 0;
-      color: var(--accent);
-      font-family: var(--font-mono);
-    }
-
-    .terminals-list {
-      margin-top: 14px;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    /* ========== Quick Start ========== */
-    .quickstart-steps {
-      max-width: 700px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .step {
-      display: flex;
-      gap: 20px;
-      align-items: flex-start;
-    }
-
-    .step-number {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      color: var(--accent);
-      background: var(--accent-dim);
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .step-content {
-      flex: 1;
-    }
-
-    .step-content h4 {
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      margin-bottom: 8px;
-    }
-
-    .step-content p {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-      margin-bottom: 12px;
-    }
-
-    .step-content .code-block {
-      font-size: 0.85rem;
-    }
-
-    /* Platform tabs */
-    .platform-tabs {
-      display: flex;
-      gap: 0;
-      margin-bottom: 32px;
-      justify-content: center;
-    }
-
-    .platform-tab {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      padding: 10px 24px;
-      background: transparent;
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .platform-tab:first-child { border-radius: 6px 0 0 6px; }
-    .platform-tab:last-child { border-radius: 0 6px 6px 0; }
-    .platform-tab:not(:first-child) { border-left: none; }
-
-    .platform-tab.active {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .platform-tab.active + .platform-tab {
-      border-left: 1px solid var(--accent);
-    }
-
-    .platform-tab:hover:not(.active) {
-      color: var(--text);
-      background: rgba(255,255,255,0.03);
-    }
-
-    .platform-guide { display: none; }
-    .platform-guide.active { display: block; }
-
-    /* ========== Security ========== */
-    .security-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 20px;
-      max-width: 800px;
-      margin: 0 auto;
-    }
-
-    .security-item {
-      text-align: center;
-      padding: 24px;
-    }
-
-    .security-icon {
-      font-size: 2rem;
-      margin-bottom: 12px;
-      display: block;
-    }
-
-    .security-item h4 {
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-    }
-
-    .security-item p {
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-    }
-
-    /* ========== Footer ========== */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 40px 0;
-      text-align: center;
-    }
-
-    footer p {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-
-    footer a {
-      color: var(--text-secondary);
-    }
-
-    footer .footer-links {
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      margin-bottom: 16px;
-    }
-
-    /* ========== Mobile ========== */
-    @media (max-width: 768px) {
-      section {
-        padding: 60px 0;
-      }
-
-      .nav-links {
-        display: none;
-        position: absolute;
-        top: 56px;
-        left: 0;
-        right: 0;
-        background: var(--bg-primary);
-        border-bottom: 1px solid var(--border);
-        flex-direction: column;
-        padding: 20px 24px;
-        gap: 16px;
-      }
-
-      .nav-links.open {
-        display: flex;
-      }
-
-      .nav-toggle {
-        display: block;
-      }
-
-      .platform-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .hero {
-        padding-top: 120px;
-        padding-bottom: 60px;
-      }
-    }
-
-    /* ========== Animations ========== */
-    @media (prefers-reduced-motion: no-preference) {
-      .feature-card,
-      .platform-card,
-      .step {
-        opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.5s, transform 0.5s;
-      }
-
-      .feature-card.visible,
-      .platform-card.visible,
-      .step.visible {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .feature-card,
-      .platform-card,
-      .step {
-        opacity: 1;
-        transform: none;
-      }
-    }
-  </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TTRDQZ12EM"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-TTRDQZ12EM');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1cmd · your own compute network</title>
+<meta name="description" content="1cmd is open source. Join your GPUs and servers, wherever they run, into one network that you host and run from your phone. Machines join with one line and need no open port.">
+<meta property="og:title" content="1cmd: build your own compute network">
+<meta property="og:description" content="Join your GPUs and servers, wherever they run, into one network you host and run from your phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://1cmd.ai">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#e9eaec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cg stroke='%23ff4f00' stroke-width='4' fill='none' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='8'/%3E%3Cpath d='M12 14 Q22 20 26 27M52 14 Q42 20 38 27M32 54 V41'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product landing page for engineers, calm and exact
+   IDEA a precision instrument for your own network: every line runs from a machine into your hub
+   PICTURE a dot-matrix world with real machines dialling out to a hub, signals travelling home
+   COLOUR aluminium field, white, black ink, one orange for the lines that connect; night #141517
+   TYPE Space Grotesk 600 display + Inter text; JetBrains Mono only for commands and machine names
+   LAYOUT laptop: nav and title across the top of an aluminium field, the map full width beneath;
+          sections below are text beside its drawing. phone: title, map, actions, then each section stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141517);--ink:light-dark(#0b0c0e,#f1f1f2);--ink2:light-dark(#50545c,#a9acb3);
+--zone:light-dark(#f3f3f4,#1b1c1f);--rule:light-dark(#d6d7da,#33353a);--accent:#ff4f00;--accent-ink:light-dark(#c93c00,#ff6a2b);
+--field:light-dark(#e9eaec,#0e0f11);--free:light-dark(#dcdde0,#2c2e33);--alert:light-dark(#c4001a,#ff5a6e);
+--display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;--text:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--wrap:1200px;--gut:max(5vw,16px)}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--text);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px;border-radius:4px}
+.band{padding:clamp(56px,8vw,112px) var(--gut)}
+.wrap{max-width:var(--wrap);margin:0 auto}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,5.6vw,72px);max-width:17ch}
+h2{font-size:clamp(30px,3.6vw,48px);max-width:16ch}
+p{margin:0}
+.lede{font-size:clamp(18px,1.6vw,21px);max-width:34em}
+.copy p+p{margin-top:14px}
+.copy p{color:var(--ink2);max-width:34em}
+.copy h2+p{margin-top:20px}
+code,.mono{font-family:var(--mono);font-weight:500;font-size:.92em}
+/* hero */
+.field{background:var(--field)}
+.accent{background:var(--accent);color:#0b0c0e;--ink:#0b0c0e;--bg:#ffffff;--accent-ink:#0b0c0e}
+.hero{padding-bottom:0}
+nav{display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:18px 0;max-width:var(--wrap);margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font:600 22px var(--display);text-decoration:none;letter-spacing:-.02em;margin-right:auto}
+.brand svg{width:28px;height:28px}
+nav a:not(.brand){text-decoration:none;font-size:15px;color:var(--ink2)}
+nav a:not(.brand):hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.hero .wrap{display:grid;gap:22px;padding-top:clamp(24px,5vw,64px)}
+.hero .lede{color:var(--ink2)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;font:500 16px var(--text);text-decoration:none;border:2px solid currentColor;transition:transform .15s ease,background-color .15s ease,color .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.solid:hover{background:color-mix(in srgb,var(--ink) 82%,var(--bg))}
+.btn.line{color:var(--ink)}
+.btn.line:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.map{position:relative;margin-top:clamp(28px,4vw,48px);height:var(--map-h,460px)}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pause{position:absolute;left:0;bottom:14px;font:500 13px var(--text);color:var(--ink2);background:none;border:1px solid var(--rule);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.pause:hover{color:var(--ink);border-color:var(--ink)}
+/* sections */
+.split{display:grid;gap:clamp(32px,5vw,72px);align-items:center}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.split.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.split.flip .copy{order:2}}
+.zone{background:var(--zone)}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font-family:var(--text);font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.zone svg text{stroke:var(--zone)}
+svg .m{font-family:var(--mono);font-weight:500;font-size:13px}
+svg .q{fill:var(--ink2)}
+.cmd{font:500 clamp(17px,2.4vw,28px)/1.3 var(--mono);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;overflow-wrap:anywhere;margin-bottom:24px}
+.cmd b{font-weight:500;color:var(--accent-ink)}
+/* fleet panel */
+.panel{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px 20px}
+.sum{display:flex;gap:28px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+.sum div{font-size:13px;color:var(--ink2)}
+.sum b{display:block;font:600 26px/1.2 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.rows{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:0 18px;align-items:center}
+.rows>*{padding:11px 0;border-bottom:1px solid var(--rule)}
+.rows>:nth-last-child(-n+3){border-bottom:0}
+.nm{font:500 14px var(--mono)}
+.tags{display:block;font:400 12px var(--text);color:var(--ink2);margin-top:2px}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cells i{width:16px;height:16px;border-radius:3px;background:var(--free)}
+.cells i.on{background:var(--accent)}
+.cells span{font-size:13px;color:var(--ink2)}
+.disk{font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.disk.hot{color:var(--alert);font-weight:500}
+.note{font-size:13px;color:var(--ink2);margin-top:12px}
+/* phone */
+.phone{width:min(100%,340px);margin:0 auto;border-radius:44px;background:#0b0c12;padding:12px;box-shadow:0 0 0 1px var(--rule)}
+.screen{border-radius:34px;background:light-dark(#f3f5fb,#141a30);overflow:hidden;display:flex;flex-direction:column;min-height:560px}
+.status{display:flex;justify-content:space-between;padding:14px 26px 6px;font:600 13px var(--text)}
+.chathead{padding:6px 18px 12px;border-bottom:1px solid var(--rule);font-size:14px;display:flex;gap:10px;align-items:center}
+.chathead svg{width:30px;height:30px;flex:none}
+.chathead small{display:block;color:var(--ink2);font-size:12px}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:16px 14px 20px;flex:1;justify-content:flex-end}
+.msg{max-width:84%;padding:9px 12px;border-radius:16px;font-size:14.5px;line-height:1.45;background:var(--bg)}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:5px}
+.msg.it{align-self:flex-start;border-bottom-left-radius:5px;box-shadow:0 0 0 1px var(--rule)}
+.msg .mono{font-size:13px}
+/* heartbeat */
+.beat{margin-top:clamp(32px,4vw,48px)}
+.trace{position:relative;height:90px}
+.trace svg{position:absolute;inset:0;width:100%;height:100%}
+.events{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(12em,1fr))}
+.events li{border-top:2px solid var(--accent);padding-top:12px;font-size:15px;color:var(--ink2)}
+.events time{display:block;font:500 14px var(--mono);color:var(--ink);margin-bottom:4px}
+/* closing */
+.close .wrap{display:grid;gap:22px}
+.close h2{max-width:14ch}
+.close p{max-width:34em}
+footer{padding:28px var(--gut) 40px;font-size:14px;color:var(--ink2)}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+footer .wrap>:first-child{margin-right:auto}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){body{font-size:16px}nav{gap:18px}nav .hide-s{display:none}.rows{gap:0 12px}.cells i{width:12px;height:12px}.screen{min-height:500px}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover,.btn:active{transform:none}}
+</style>
 </head>
 <body>
 
-  <!-- Navigation -->
-  <nav>
-    <div class="container">
-      <a href="#" class="nav-logo"><span>&gt;</span> onecmd</a>
-      <button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
-      <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#quickstart">Quick Start</a>
-        <a href="#security">Security</a>
-        <a href="https://github.com/warlockee/1cmd-ai" class="nav-github" target="_blank" rel="noopener">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          GitHub
-        </a>
-      </div>
-    </div>
+<header class="field hero band" style="padding-top:0">
+  <nav aria-label="Main">
+    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="32" cy="32" r="9"/><path d="M8 12 Q20 19 25 26M56 12 Q44 19 39 26M32 58 V42"/></g></svg>1cmd</a>
+    <a href="#join">How it works</a>
+    <a class="hide-s" href="https://github.com/warlockee/1cmd-ai/blob/main/docs/hub.md">Guide</a>
+    <a href="https://github.com/warlockee/1cmd-ai">GitHub</a>
   </nav>
+  <div class="wrap">
+    <h1>Build your own compute network.</h1>
+    <p class="lede">1cmd joins your GPUs and servers, wherever they run, into one network that you host and run from your phone.</p>
+    <div class="actions">
+      <a class="btn solid" href="https://github.com/warlockee/1cmd-ai">Get it on GitHub</a>
+      <a class="btn line" href="#join">See how it works</a>
+    </div>
+  </div>
+  <div class="map" id="map">
+    <canvas id="world" role="img" aria-label="A world map. Machines on six continents each draw a line to one hub, and signals travel along the lines to the hub."></canvas>
+    <button class="pause" id="pause" type="button" aria-pressed="false">Pause</button>
+  </div>
+</header>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="container">
-      <span class="hero-badge" id="version-badge">v0.4 -- open source</span>
-      <h1>
-        You have 10 AI agents running.<br>
-        <span class="accent">Who's managing them?</span>
-      </h1>
-      <p>
-        OneCmd watches all your terminals -- Claude, Codex, Gemini -- and
-        reports back to one chat. Stop babysitting. Start AI managing.
-      </p>
-      <div class="hero-install">
-        <div class="code-block" style="display: inline-block; min-width: 500px;">
-          <button class="copy-btn" data-copy="curl -sL https://1cmd.ai/setup.sh | bash">copy</button>
-          <span class="prompt">$</span> curl -sL https://1cmd.ai/setup.sh | bash
+<main>
+<section class="band" id="join" aria-labelledby="join-h">
+  <div class="wrap split">
+    <div class="copy">
+      <h2 id="join-h">Joining takes one line.</h2>
+      <p>Paste it on any Linux box. The agent is a single Python file with nothing to install, and it names the machine from its region and cards.</p>
+      <p>It calls out to the hub, so the machine needs no open port, no VPN and no inbound rule.</p>
+    </div>
+    <div>
+      <div class="cmd" aria-label="Example join command">curl -fsSL 1cmd.ai/j/<b>k7m2q</b> | sh</div>
+      <div class="fig" id="joinfig" style="min-height:220px" role="img" aria-label="A new server opens one outbound connection to the hub and appears as ca-4090x2."></div>
+    </div>
+  </div>
+</section>
+
+<section class="band zone" id="reach" aria-labelledby="reach-h">
+  <div class="wrap split flip">
+    <div class="copy">
+      <h2 id="reach-h">Machines behind walls stay reachable.</h2>
+      <p>A lab server behind NAT, a box at home, a cloud GPU: each keeps one outbound connection to the hub open.</p>
+      <p>SSH rides back along it, so <code>1cmd ssh in-l4x4</code> works from anywhere the hub does, with your own keys.</p>
+    </div>
+    <div class="fig" id="reachfig" style="min-height:340px" role="img" aria-label="Three walled networks, an office, a university lab and a home. A line leaves each machine through its wall to the hub above, and an ssh session travels back down the same line."></div>
+  </div>
+</section>
+
+<section class="band" id="see" aria-labelledby="see-h">
+  <div class="wrap split">
+    <div class="copy">
+      <h2 id="see-h">The whole fleet on one screen.</h2>
+      <p>Live CPU, memory, disk and every GPU, refreshed as you watch. Labels group machines by project.</p>
+      <p>When a disk passes 90%, you get one message, instead of a dashboard you forgot to check.</p>
+    </div>
+    <div>
+      <div class="panel" id="fleet"></div>
+      <p class="note">Sample fleet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band zone" id="ask" aria-labelledby="ask-h">
+  <div class="wrap split flip">
+    <div class="copy">
+      <h2 id="ask-h">Ask from your phone.</h2>
+      <p>The hub answers in Telegram and runs commands on the machines you allow.</p>
+      <p>Claude Code sessions live on the hub with the whole fleet in reach, so you can say what you want and let it do the work.</p>
+    </div>
+    <div class="phone" aria-label="Example conversation on a phone">
+      <div class="screen">
+        <div class="status"><span>9:41</span><span aria-hidden="true">5G</span></div>
+        <div class="chathead"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="32" fill="#0b0c0e"/><g stroke="#ff4f00" stroke-width="4.5" fill="none" stroke-linecap="round"><circle cx="32" cy="32" r="7"/><path d="M15 17 Q24 22 27 27M49 17 Q40 22 37 27M32 51 V40"/></g></svg><div>1cmd hub<small>7 machines online</small></div></div>
+        <div class="msgs">
+          <div class="msg me">Which GPUs are free?</div>
+          <div class="msg it"><span class="mono">ca-4090x2</span> both free<br><span class="mono">jp-l40sx4</span> 1 of 4 free<br><span class="mono">in-l4x4</span> none</div>
+          <div class="msg me">Why is in-l4x4 slow today?</div>
+          <div class="msg it">Its disk is 96% full: 380 GB of old checkpoints in <span class="mono">/data/runs</span>. Remove the ones older than 30 days?</div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Demo -->
-  <section class="demo" id="demo">
-    <div class="container">
-      <h2 class="section-title">See it in action</h2>
-      <p class="section-subtitle">One chat manages Claude, Codex, and your shell -- simultaneously</p>
-      <div class="demo-split">
-
-        <!-- Left: Messenger -->
-        <div class="messenger">
-          <div class="messenger-header">
-            <div class="messenger-avatar">1C</div>
-            <div class="messenger-info">
-              <div class="messenger-name">onecmd-bot</div>
-              <div class="messenger-status">online</div>
-            </div>
-          </div>
-          <div class="messenger-body" id="demo-chat">
-            <!-- Messages injected by JS -->
-          </div>
-          <div class="messenger-input">
-            <div class="messenger-input-field" id="demo-input"></div>
-            <div class="messenger-send">&#x27A4;</div>
-          </div>
-        </div>
-
-        <!-- Right: 3 Terminals -->
-        <div class="terminals-stack">
-          <div class="mini-term">
-            <div class="mini-term-bar">
-              <div class="mini-term-dot red"></div>
-              <div class="mini-term-dot yellow"></div>
-              <div class="mini-term-dot green"></div>
-              <span class="mini-term-title">.1 &mdash; claude-code</span>
-              <span class="mini-term-badge badge-claude">claude</span>
-            </div>
-            <div class="mini-term-body" id="term-claude"></div>
-          </div>
-
-          <div class="mini-term">
-            <div class="mini-term-bar">
-              <div class="mini-term-dot red"></div>
-              <div class="mini-term-dot yellow"></div>
-              <div class="mini-term-dot green"></div>
-              <span class="mini-term-title">.2 &mdash; codex</span>
-              <span class="mini-term-badge badge-codex">codex</span>
-            </div>
-            <div class="mini-term-body" id="term-codex"></div>
-          </div>
-
-          <div class="mini-term">
-            <div class="mini-term-bar">
-              <div class="mini-term-dot red"></div>
-              <div class="mini-term-dot yellow"></div>
-              <div class="mini-term-dot green"></div>
-              <span class="mini-term-title">.3 &mdash; shell</span>
-              <span class="mini-term-badge badge-shell">zsh</span>
-            </div>
-            <div class="mini-term-body" id="term-shell"></div>
-          </div>
-        </div>
-
-      </div>
+<section class="band" id="care" aria-labelledby="care-h">
+  <div class="wrap">
+    <div class="copy">
+      <h2 id="care-h">It looks after itself.</h2>
+      <p>Every agent checks in each 30 seconds. Between your messages, the hub keeps the fleet healthy on its own.</p>
     </div>
-  </section>
-
-  <!-- Admin UI Showcase -->
-  <section id="admin-ui">
-    <div class="container">
-      <h2 class="section-title">Built-in admin panel</h2>
-      <p class="section-subtitle">A web dashboard for everything. No Telegram required.</p>
-
-      <div class="ui-showcase">
-        <div class="ui-tabs">
-          <button class="ui-tab active" data-tab="ui-terminals">Terminals</button>
-          <button class="ui-tab" data-tab="ui-cron">Cron Jobs</button>
-          <button class="ui-tab" data-tab="ui-editor">SOP Editor</button>
-          <button class="ui-tab" data-tab="ui-webhooks">Deploy Hooks</button>
-          <button class="ui-tab" data-tab="ui-connectors">Connectors</button>
-        </div>
-
-        <div class="ui-window">
-          <div class="ui-titlebar">
-            <div class="demo-dot red"></div>
-            <div class="demo-dot yellow"></div>
-            <div class="demo-dot green"></div>
-            <span class="ui-url">localhost:8080</span>
-          </div>
-
-          <!-- Tab: Terminals -->
-          <div class="ui-panel active" id="ui-terminals">
-            <div class="ui-term-grid">
-              <div class="ui-term-card ui-term-active">
-                <div class="ui-term-card-header">
-                  <span class="ui-term-status on"></span>
-                  <span class="ui-term-label">.1 claude-code</span>
-                  <span class="mini-term-badge badge-claude">active</span>
-                </div>
-                <div class="ui-term-preview">
-                  <div class="term-dim">claude ~/project</div>
-                  <div><span class="term-highlight">Edit</span> auth.py:42</div>
-                  <div class="term-dim">- if token == stored:</div>
-                  <div class="term-highlight">+ if hmac.compare_digest(</div>
-                  <div class="term-highlight">    token, stored):</div>
-                  <div>&nbsp;</div>
-                  <div><span class="term-highlight">&check;</span> <span class="term-dim">Fixed.</span></div>
-                </div>
-                <div class="ui-term-input-row">
-                  <input type="text" class="ui-term-input" value="fix the signup validation next" disabled>
-                  <span class="ui-term-send-btn">&crarr;</span>
-                </div>
-              </div>
-
-              <div class="ui-term-card">
-                <div class="ui-term-card-header">
-                  <span class="ui-term-status on"></span>
-                  <span class="ui-term-label">.2 codex</span>
-                  <span class="mini-term-badge badge-codex">running</span>
-                </div>
-                <div class="ui-term-preview">
-                  <div>$ codex <span class="term-warn">--model o4-mini</span></div>
-                  <div>&nbsp;</div>
-                  <div><span class="term-highlight">PASS</span> auth.test.ts</div>
-                  <div><span class="term-highlight">PASS</span> db.test.ts</div>
-                  <div><span class="term-warn">RUN </span> api.test.ts&hellip;</div>
-                  <div>&nbsp;</div>
-                  <div class="term-dim">3/5 tests</div>
-                </div>
-                <div class="ui-term-input-row">
-                  <input type="text" class="ui-term-input" placeholder="send keystrokes..." disabled>
-                  <span class="ui-term-send-btn">&crarr;</span>
-                </div>
-              </div>
-
-              <div class="ui-term-card">
-                <div class="ui-term-card-header">
-                  <span class="ui-term-status on"></span>
-                  <span class="ui-term-label">.3 shell</span>
-                  <span class="mini-term-badge badge-shell">idle</span>
-                </div>
-                <div class="ui-term-preview">
-                  <div><span class="term-accent">erik@server</span>:<span class="term-warn">~</span>$</div>
-                  <div>$ htop</div>
-                  <div>&nbsp;</div>
-                  <div>PID  CPU%  MEM%  CMD</div>
-                  <div><span class="term-warn">34.2</span>  12.1  node server</div>
-                  <div> 8.1   3.4  nginx</div>
-                  <div> 4.7   8.9  python onecmd</div>
-                </div>
-                <div class="ui-term-input-row">
-                  <input type="text" class="ui-term-input" placeholder="send keystrokes..." disabled>
-                  <span class="ui-term-send-btn">&crarr;</span>
-                </div>
-              </div>
-
-              <div class="ui-term-card ui-term-new">
-                <div class="ui-term-plus">+</div>
-                <div class="ui-term-plus-label">New Terminal</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab: Cron Jobs -->
-          <div class="ui-panel" id="ui-cron">
-            <div class="ui-toolbar">
-              <span class="ui-toolbar-title">Scheduled Jobs</span>
-              <button class="ui-btn-sm ui-btn-accent">+ Add Job</button>
-            </div>
-            <div class="ui-table">
-              <div class="ui-table-head">
-                <span class="ui-col-grow">Description</span>
-                <span class="ui-col-md">Schedule</span>
-                <span class="ui-col-sm">Status</span>
-                <span class="ui-col-md">Last Run</span>
-              </div>
-              <div class="ui-table-row">
-                <span class="ui-col-grow">Check if deploy pipeline is stuck</span>
-                <span class="ui-col-md ui-mono">*/5 * * * *</span>
-                <span class="ui-col-sm"><span class="ui-badge ui-badge-green">active</span></span>
-                <span class="ui-col-md ui-dim">2 min ago</span>
-              </div>
-              <div class="ui-table-row">
-                <span class="ui-col-grow">Backup database to S3</span>
-                <span class="ui-col-md ui-mono">0 3 * * *</span>
-                <span class="ui-col-sm"><span class="ui-badge ui-badge-green">active</span></span>
-                <span class="ui-col-md ui-dim">8 hours ago</span>
-              </div>
-              <div class="ui-table-row">
-                <span class="ui-col-grow">Clear Docker build cache weekly</span>
-                <span class="ui-col-md ui-mono">0 0 * * 0</span>
-                <span class="ui-col-sm"><span class="ui-badge ui-badge-blue">paused</span></span>
-                <span class="ui-col-md ui-dim">3 days ago</span>
-              </div>
-              <div class="ui-table-row">
-                <span class="ui-col-grow">Health-check all services</span>
-                <span class="ui-col-md ui-mono">*/15 * * * *</span>
-                <span class="ui-col-sm"><span class="ui-badge ui-badge-green">active</span></span>
-                <span class="ui-col-md ui-dim">12 min ago</span>
-              </div>
-              <div class="ui-table-row ui-table-row-draft">
-                <span class="ui-col-grow ui-dim">Rotate logs when > 500MB</span>
-                <span class="ui-col-md ui-mono ui-dim">&mdash;</span>
-                <span class="ui-col-sm"><span class="ui-badge ui-badge-gray">draft</span></span>
-                <span class="ui-col-md"><button class="ui-btn-xs ui-btn-accent">Compile</button></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab: SOP Editor -->
-          <div class="ui-panel" id="ui-editor">
-            <div class="ui-editor-layout">
-              <div class="ui-editor-sidebar">
-                <div class="ui-editor-file active">agent_sop.md</div>
-                <div class="ui-editor-file">custom_rules.md</div>
-                <div class="ui-editor-file-section">Memory (7)</div>
-                <div class="ui-editor-memory">"always run tests before deploy"</div>
-                <div class="ui-editor-memory">"prefer yarn over npm"</div>
-                <div class="ui-editor-memory">"erik's server is Ubuntu 24.04"</div>
-                <div class="ui-editor-memory ui-dim">&hellip; 4 more</div>
-              </div>
-              <div class="ui-editor-main">
-                <div class="ui-editor-toolbar">
-                  <span class="ui-editor-filename">custom_rules.md</span>
-                  <button class="ui-btn-sm ui-btn-green">Save & Reload</button>
-                </div>
-                <div class="ui-editor-code" id="ui-editor-content">
-                  <div class="ui-code-line"><span class="ui-ln">1</span><span class="ui-code-heading"># Custom Rules</span></div>
-                  <div class="ui-code-line"><span class="ui-ln">2</span></div>
-                  <div class="ui-code-line"><span class="ui-ln">3</span><span class="ui-code-list">- Always run tests before deploying</span></div>
-                  <div class="ui-code-line"><span class="ui-ln">4</span><span class="ui-code-list">- Never restart postgres without asking</span></div>
-                  <div class="ui-code-line"><span class="ui-ln">5</span><span class="ui-code-list">- Prefer yarn over npm</span></div>
-                  <div class="ui-code-line"><span class="ui-ln">6</span><span class="ui-code-list">- Use docker compose v2 syntax</span></div>
-                  <div class="ui-code-line"><span class="ui-ln">7</span></div>
-                  <div class="ui-code-line"><span class="ui-ln">8</span><span class="ui-code-heading"># Auto-restart whitelist</span></div>
-                  <div class="ui-code-line"><span class="ui-ln">9</span><span class="ui-code-key">auto-restart:</span> nginx, redis</div>
-                  <div class="ui-code-line ui-code-cursor"><span class="ui-ln">10</span><span class="term-cursor"></span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab: Deploy Hooks -->
-          <div class="ui-panel" id="ui-webhooks">
-            <div class="ui-toolbar">
-              <span class="ui-toolbar-title">Deploy Webhooks</span>
-              <button class="ui-btn-sm ui-btn-accent">+ Add Hook</button>
-            </div>
-            <div class="ui-hooks-grid">
-              <div class="ui-hook-card">
-                <div class="ui-hook-header">
-                  <span class="ui-hook-icon">&lbrace; &rbrace;</span>
-                  <div>
-                    <div class="ui-hook-repo">warlockee/myapp</div>
-                    <div class="ui-hook-branch">main</div>
-                  </div>
-                  <span class="ui-badge ui-badge-green">armed</span>
-                </div>
-                <div class="ui-hook-cmd">
-                  <span class="ui-mono">cd /app && git pull && docker compose up -d --build</span>
-                </div>
-                <div class="ui-hook-meta">
-                  <span>Terminal: <b>deploy</b></span>
-                  <span>Secret: <span class="ui-dim">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span></span>
-                  <span class="ui-hook-last">Last: <span class="term-highlight">2m ago &check;</span></span>
-                </div>
-              </div>
-
-              <div class="ui-hook-card">
-                <div class="ui-hook-header">
-                  <span class="ui-hook-icon">&lbrace; &rbrace;</span>
-                  <div>
-                    <div class="ui-hook-repo">warlockee/1cmd-ai</div>
-                    <div class="ui-hook-branch">main</div>
-                  </div>
-                  <span class="ui-badge ui-badge-green">armed</span>
-                </div>
-                <div class="ui-hook-cmd">
-                  <span class="ui-mono">cd /opt/onecmd && git pull && systemctl restart onecmd</span>
-                </div>
-                <div class="ui-hook-meta">
-                  <span>Terminal: <b>shell</b></span>
-                  <span>Secret: <span class="ui-dim">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span></span>
-                  <span class="ui-hook-last">Last: <span class="term-highlight">1h ago &check;</span></span>
-                </div>
-              </div>
-
-              <div class="ui-hook-card ui-hook-card-add">
-                <div class="ui-term-plus">+</div>
-                <div class="ui-term-plus-label">Add webhook</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab: Connectors -->
-          <div class="ui-panel" id="ui-connectors">
-            <div class="ui-toolbar">
-              <span class="ui-toolbar-title">Connectors</span>
-            </div>
-            <div class="ui-connectors-grid">
-              <div class="ui-connector-card">
-                <div class="ui-connector-header">
-                  <div class="ui-connector-icon ui-connector-tg">&#x2708;</div>
-                  <div>
-                    <div class="ui-connector-name">Telegram</div>
-                    <div class="ui-connector-detail">@my_server_bot</div>
-                  </div>
-                  <span class="ui-badge ui-badge-green">connected</span>
-                </div>
-                <div class="ui-connector-stats">
-                  <div class="ui-stat"><span class="ui-stat-val">4h 23m</span><span class="ui-stat-lbl">uptime</span></div>
-                  <div class="ui-stat"><span class="ui-stat-val">142</span><span class="ui-stat-lbl">messages</span></div>
-                  <div class="ui-stat"><span class="ui-stat-val">1</span><span class="ui-stat-lbl">owner</span></div>
-                </div>
-                <div class="ui-connector-flags">
-                  <span class="ui-flag">OTP: on</span>
-                  <span class="ui-flag">Timeout: 1800s</span>
-                </div>
-              </div>
-
-              <div class="ui-connector-card">
-                <div class="ui-connector-header">
-                  <div class="ui-connector-icon ui-connector-sl">#</div>
-                  <div>
-                    <div class="ui-connector-name">Slack</div>
-                    <div class="ui-connector-detail">onecmd-bot &middot; Socket Mode</div>
-                  </div>
-                  <span class="ui-badge ui-badge-green">connected</span>
-                </div>
-                <div class="ui-connector-stats">
-                  <div class="ui-stat"><span class="ui-stat-val">4h 23m</span><span class="ui-stat-lbl">uptime</span></div>
-                  <div class="ui-stat"><span class="ui-stat-val">37</span><span class="ui-stat-lbl">messages</span></div>
-                  <div class="ui-stat"><span class="ui-stat-val">1</span><span class="ui-stat-lbl">owner</span></div>
-                </div>
-                <div class="ui-connector-flags">
-                  <span class="ui-flag">Rate limit: 1/s</span>
-                  <span class="ui-flag">Events: message.im</span>
-                </div>
-              </div>
-
-              <div class="ui-connector-card ui-connector-soon">
-                <div class="ui-connector-header">
-                  <div class="ui-connector-icon ui-connector-dc">&#x1F3AE;</div>
-                  <div>
-                    <div class="ui-connector-name">Discord</div>
-                    <div class="ui-connector-detail ui-dim">Coming soon</div>
-                  </div>
-                  <span class="ui-badge ui-badge-gray">planned</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
+    <div class="beat">
+      <div class="trace" id="trace" aria-hidden="true"></div>
+      <ol class="events">
+        <li><time>02:14</time>A new agent passed a trial check-in, then replaced the old one on every machine.</li>
+        <li><time>09:40</time><span class="mono">za-a10x1</span> stopped checking in. You got one message.</li>
+        <li><time>13:05</time>The hub's own disk reached 86%. Old downloads and caches were cleared.</li>
+        <li><time>17:31</time>A Claude session exited. It was restarted on the same conversation.</li>
+      </ol>
+      <p class="note">Sample day.</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Features -->
-  <section id="features">
-    <div class="container">
-      <h2 class="section-title">Features</h2>
-      <p class="section-subtitle">Everything you need to manage machines from your phone</p>
-      <div class="features-grid">
-
-        <div class="feature-card">
-          <span class="feature-icon" aria-hidden="true">&#x1F9E0;</span>
-          <h3>AI Manager</h3>
-          <p>An LLM agent that sees all your terminals. Ask it to check disk space, investigate slow services, restart processes, and automate recurring tasks -- in plain English.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon" aria-hidden="true">&#x1F4F1;</span>
-          <h3>Remote Terminal</h3>
-          <p>See terminal output and send keystrokes from Telegram. Modifier keys (Ctrl, Alt, Esc) via emoji prefixes. Live refresh with a single tap.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon" aria-hidden="true">&#x1F5A5;&#xFE0F;</span>
-          <h3>Multi-Platform</h3>
-          <p>macOS via Accessibility API (Terminal.app, iTerm2, Ghostty, kitty, Alacritty, Warp, and more). Linux via tmux. No screen recording permission needed.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon" aria-hidden="true">&#x1F50D;</span>
-          <h3>Smart Diagnostics</h3>
-          <p>The AI detects stuck terminals, queues commands to avoid conflicts, follows up on async operations, and auto-summarizes long conversations to stay within context limits.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon" aria-hidden="true">&#x1F504;</span>
-          <h3>Background Tasks</h3>
-          <p>"Watch this terminal until the build finishes." The AI runs recurring checks and notifies you when conditions are met. Set it and forget it.</p>
-        </div>
-
-        <div class="feature-card">
-          <span class="feature-icon" aria-hidden="true">&#x1F512;</span>
-          <h3>Self-Hosted &amp; Secure</h3>
-          <p>Runs entirely on your machine. Owner-locked to the first Telegram user. Optional TOTP authentication. No cloud backend, no tracking, no subscriptions.</p>
-        </div>
-
-      </div>
+<section class="accent band close" aria-labelledby="start-h">
+  <div class="wrap">
+    <h2 id="start-h">Your machines, your network.</h2>
+    <p>1cmd is open source and the hub is yours: a 2 GB server is enough to host it. Nothing passes through us.</p>
+    <div class="actions">
+      <a class="btn solid" href="https://github.com/warlockee/1cmd-ai">Get it on GitHub</a>
+      <a class="btn line" href="https://github.com/warlockee/1cmd-ai/blob/main/docs/hub.md">Read the hub guide</a>
     </div>
-  </section>
+  </div>
+</section>
+</main>
 
-  <!-- How It Works -->
-  <section class="how-it-works" id="how-it-works">
-    <div class="container">
-      <h2 class="section-title">How it works</h2>
-      <p class="section-subtitle">Native integration on each platform -- no hacks, no workarounds</p>
-      <div class="platform-grid">
+<footer>
+  <div class="wrap">
+    <span>1cmd, open source under the MIT license</span>
+    <a href="https://github.com/warlockee/1cmd-ai">Source</a>
+    <a href="https://github.com/warlockee/1cmd-ai/issues">Report an issue</a>
+  </div>
+</footer>
 
-        <div class="platform-card">
-          <h3>&#x1F34E; macOS</h3>
-          <ul>
-            <li>Reads terminal text via the <strong>Accessibility API</strong> (AXUIElement)</li>
-            <li>Injects keystrokes via <strong>CGEvent</strong></li>
-            <li>Focuses windows using <strong>AXUIElement</strong></li>
-            <li>No Screen Recording permission needed</li>
-          </ul>
-          <p class="terminals-list">
-            Supported: Terminal.app, iTerm2, Ghostty, kitty, Alacritty, Hyper, Warp, WezTerm, Tabby
-          </p>
-        </div>
+<script>
+{
+"use strict";
+const LAND = {cols:180, rows:68, step:2, lat0:78, b64:"AAAAACDB8////oAAZAAAAAAAAAAAAAAAAAANOIAI///wAAAAAA4ADf4AEAAAAAAADwAwAAP//gAAAAAGAAP/AACAAAAAAAHfzH+AP//gAAAAAMDd///8D4AAAH+gof8wvwF//gAAF4ABHf//////wQwf///wx9k8H/wAAAv/yf//////////ef//////ByH/AOAA/+P///////////AD/////5Q8D8AcAB8/f//////////+Af/////gHAB4AAAH5////////////8Av8f///gHkAAAAAH4H/////////+GAABAD///wH+AAAAMAw/////////8AYAACAB///8D+AAAAACh/////////4A4AAAABf///v/gAAAZD//////////0AwAAAAAP///n/wAAAXv///////////AgAAAAAL////4QAAAAf//////////9AAAAAAAD////48AAAD///////////8AAAAAAAD////9AAAAB//4fH//////4AAAAAAAD////kAAAAB9PwPf//////xgAAAAAAD////gAAAAPyjxHP/////+AAAAAAAAD///+AAAAAPCCf/v/////cCAAAAAAAB///8AAAAAPAxP/H////+EAAAAAAAAB///8AAAAAA+AA///////GMAAAAAAAAf//4AAAAAH+AA///////AgAAAAAAAAP//wAAAAAf/zB///////hAAAAAAAAAL/5gAAAAAf////f/////gAAAAAAAAAH+AQAAAAA///+/P/////AAAAAAAAAAB+AQAAAAB///+/h/////AAAAAAAAAAA+AAAAAAD////f+D///+gAAAAAAAAAAeAIAAAAD////P/B/7/wAAAAAAAAAAAfEGAAAAD////v+A/h+AAAAAAAAAAAAH8EIAAAD////n8AfB+AgAAAAAAAAAABcAAAAAD////3wAeBfAgAAAAAAAAAAAPABAAAD////7AAcAfgwAAAAAAAAAAABAAAAAD////8AAMCXgIAAAAAAAAAAAAD+AAAB/////gAMAQAQAAAAAAAAAAAAX/AAAA/////gACAQCYAAAAAAAAAAAAH/gAAAfv///AAAAICoAAAAAAAAAAAAH/8AAAAB///AAAAsGAAAAAAAAAAAAAH/+AAAAB//+AAAAcOAAAAAAAAAAAAAP/8AAAAB//4AAAAMeAAAAAAAAAAAAAP//wAAAB//wAAAAMcgkQAAAAAAAAAAf//+AAAA//wAAAAGEA/AAAAAAAAAAAf///AAAA//gAAAAAAAH9AAAAAAAAAAP///gAAAf/wAAAAAYAHQwAAAAAAAAAH///AAAAf/wAAAAAAAAMAAAAAAAAAAH//+AAAAf/wAAAAAAAhAAAAAAAAAAAD//8AAAA//wgAAAAAFxAAAAAAAAAAAB//+AAAA//xgAAAAAP5gAAAAAAAAAAAf/8AAAA//DgAAAAAf/gAAAAAAAAAAAf/8AAAAf+DAAAAAA//wAAAAAAAAAAAf/8AAAAf/DAAAAAH//4AAAAAAAAAAAf/gAAAAf/DAAAAAH//8AAAAAAAAAAAf/AAAAAf8AAAAAAH//+AAAAAAAAAAA//AAAAAP8AAAAAAH//+AAAAAAAAAAA/+AAAAAH4AAAAAAH//+AAAAAAAAAAA/8AAAAAH4AAAAAAD8/8AAAAAAAAAAA/4AAAAAHAAAAAAAHAH8AAAAAAAAAAA/gAAAAAAAAAAAAAAAL4AAAAAAAAAAB/gAAAAAAAAAAAAAAADQAGAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAQAIAAAAAAAAB4AAAAAAAAAAAAAAAAAAAwAAAAAAAADwAAAAAAAAAAAAAAAAAABgAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAACwgAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"};
+const HUB = {name:"hub", lon:8.7, lat:50.1};
+const NODES = [
+  {name:"ca-4090x2", lon:-79.4, lat:43.7, side:"l"},
+  {name:"br-t4x4",   lon:-46.6, lat:-23.5, side:"b"},
+  {name:"za-a10x1",  lon:18.4,  lat:-33.9, side:"b", wall:true},
+  {name:"in-l4x4",   lon:77.6,  lat:13.0, side:"b", wall:true},
+  {name:"hk-3090x2", lon:114.2, lat:22.3, side:"r"},
+  {name:"jp-l40sx4", lon:139.7, lat:35.7, side:"r"},
+  {name:"au-4090x1", lon:151.2, lat:-33.9, side:"b"}
+];
+const bits = (() => { const s = atob(LAND.b64), out = new Uint8Array(LAND.cols * LAND.rows);
+  for (let i = 0; i < out.length; i++) out[i] = (s.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; return out; })();
 
-        <div class="platform-card">
-          <h3>&#x1F427; Linux</h3>
-          <ul>
-            <li>Discovers sessions with <strong>tmux list-panes</strong></li>
-            <li>Reads content with <strong>tmux capture-pane</strong></li>
-            <li>Sends keystrokes with <strong>tmux send-keys</strong></li>
-            <li>Works with any terminal running inside tmux</li>
-          </ul>
-          <p class="terminals-list">
-            Requirement: tmux installed and sessions running
-          </p>
-        </div>
+const probe = document.createElement("span");
+probe.style.display = "none"; document.body.append(probe);
+function css(v, scope) { (scope || document.body).append(probe); probe.style.color = "var(" + v + ")"; return getComputedStyle(probe).color; }
 
-      </div>
-    </div>
-  </section>
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const mapBox = document.getElementById("map"), canvas = document.getElementById("world"), pauseBtn = document.getElementById("pause");
+let view = null, still = null, paused = reduce.matches, onScreen = true, raf = 0;
 
-  <!-- Quick Start -->
-  <section id="quickstart">
-    <div class="container">
-      <h2 class="section-title">Quick start</h2>
-      <p class="section-subtitle">Up and running in under 2 minutes</p>
+function layout() {
+  const W = mapBox.clientWidth, narrow = W < 700;
+  const lonMin = narrow ? -128 : -180, lonMax = narrow ? 160 : 180;
+  const latMax = LAND.lat0, latMin = LAND.lat0 - (LAND.rows - 1) * LAND.step;
+  const H = Math.round(W * (latMax - latMin + 6) / (lonMax - lonMin));
+  mapBox.style.setProperty("--map-h", H + "px");
+  const x = lon => (lon - lonMin) / (lonMax - lonMin) * W;
+  const y = lat => 8 + (latMax - lat) / (latMax - latMin) * (H - 16);
+  return {W, H, x, y, lonMin, lonMax, cell: W / ((lonMax - lonMin) / LAND.step), narrow};
+}
 
-      <!-- Platform tabs -->
-      <div class="platform-tabs">
-        <button class="platform-tab active" data-platform="telegram">Telegram</button>
-        <button class="platform-tab" data-platform="slack">Slack</button>
-        <button class="platform-tab" data-platform="docker">Docker</button>
-      </div>
+function curve(v, n) {
+  const a = {x: v.x(n.lon), y: v.y(n.lat)}, b = {x: v.x(HUB.lon), y: v.y(HUB.lat)};
+  const d = Math.hypot(b.x - a.x, b.y - a.y);
+  const c = {x: (a.x + b.x) / 2, y: Math.max(6, Math.min(a.y, b.y) - d * 0.32)};
+  return {a, b, c};
+}
+const at = (q, t) => ({x: (1 - t) * (1 - t) * q.a.x + 2 * (1 - t) * t * q.c.x + t * t * q.b.x,
+                       y: (1 - t) * (1 - t) * q.a.y + 2 * (1 - t) * t * q.c.y + t * t * q.b.y});
 
-      <!-- Telegram guide -->
-      <div class="platform-guide active" id="guide-telegram">
-        <div class="quickstart-steps">
-          <div class="step">
-            <div class="step-number">1</div>
-            <div class="step-content">
-              <h4>Create a Telegram bot</h4>
-              <p>Message <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> on Telegram, send <code>/newbot</code>, and copy the API token.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-number">2</div>
-            <div class="step-content">
-              <h4>Install &amp; configure</h4>
-              <p>One command. Handles Python, dependencies, and walks you through setup.</p>
-              <div class="code-block">
-                <button class="copy-btn" data-copy="curl -sL https://1cmd.ai/setup.sh | bash">copy</button>
-                <span class="prompt">$</span> curl -sL https://1cmd.ai/setup.sh | bash
-              </div>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-number">3</div>
-            <div class="step-content">
-              <h4>Done</h4>
-              <p>Open Telegram and message your bot. The first user to connect becomes the owner.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Slack guide -->
-      <div class="platform-guide" id="guide-slack">
-        <div class="quickstart-steps">
-          <div class="step">
-            <div class="step-number">1</div>
-            <div class="step-content">
-              <h4>Create a Slack app</h4>
-              <p>Go to <a href="https://api.slack.com/apps" target="_blank" rel="noopener">api.slack.com/apps</a>, create a new app, and enable Socket Mode. Add bot scopes: <code>chat:write</code>, <code>channels:history</code>, <code>groups:history</code>, <code>im:history</code>.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-number">2</div>
-            <div class="step-content">
-              <h4>Install OneCmd</h4>
-              <div class="code-block">
-                <button class="copy-btn" data-copy="curl -sL https://1cmd.ai/setup.sh | bash">copy</button>
-                <span class="prompt">$</span> curl -sL https://1cmd.ai/setup.sh | bash
-              </div>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-number">3</div>
-            <div class="step-content">
-              <h4>Start with Slack tokens</h4>
-              <p>Provide both your Telegram token (required) and Slack tokens. OneCmd runs both connectors simultaneously.</p>
-              <div class="code-block">
-                <button class="copy-btn" data-copy="SLACK_BOT_TOKEN=xoxb-... SLACK_APP_TOKEN=xapp-... ./run.sh">copy</button>
-                <span class="prompt">$</span> SLACK_BOT_TOKEN=xoxb-... SLACK_APP_TOKEN=xapp-... ./run.sh
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Docker guide -->
-      <div class="platform-guide" id="guide-docker">
-        <div class="quickstart-steps">
-          <div class="step">
-            <div class="step-number">1</div>
-            <div class="step-content">
-              <h4>Create a Telegram bot</h4>
-              <p>Message <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> on Telegram, send <code>/newbot</code>, and copy the API token.</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-number">2</div>
-            <div class="step-content">
-              <h4>Run with Docker</h4>
-              <div class="code-block">
-                <button class="copy-btn" data-copy="docker run -d --name onecmd \&#10;  -e TELEGRAM_BOT_TOKEN=your_token \&#10;  ghcr.io/warlockee/onecmd:latest">copy</button>
-                <span class="prompt">$</span> docker run -d --name onecmd \<br>
-                &nbsp;&nbsp;&nbsp;&nbsp;-e TELEGRAM_BOT_TOKEN=your_token \<br>
-                &nbsp;&nbsp;&nbsp;&nbsp;ghcr.io/warlockee/onecmd:latest
-              </div>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-number">3</div>
-            <div class="step-content">
-              <h4>Or use Docker Compose</h4>
-              <div class="code-block">
-                <button class="copy-btn" data-copy="curl -O https://raw.githubusercontent.com/warlockee/1cmd-ai/main/docker-compose.yml&#10;# Edit docker-compose.yml with your token&#10;docker compose up -d">copy</button>
-                <span class="prompt">$</span> curl -O https://raw.githubusercontent.com/warlockee/1cmd-ai/main/docker-compose.yml<br>
-                <span class="prompt">$</span> <span class="comment"># Edit docker-compose.yml with your token</span><br>
-                <span class="prompt">$</span> docker compose up -d
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Security -->
-  <section id="security" style="background: var(--bg-secondary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-    <div class="container">
-      <h2 class="section-title">Security</h2>
-      <p class="section-subtitle">Designed for self-hosters who care about control</p>
-      <div class="security-grid">
-        <div class="security-item">
-          <span class="security-icon" aria-hidden="true">&#x1F513;</span>
-          <h4>Owner Lock</h4>
-          <p>First user to message the bot becomes the owner. Everyone else is ignored.</p>
-        </div>
-        <div class="security-item">
-          <span class="security-icon" aria-hidden="true">&#x1F511;</span>
-          <h4>TOTP / 2FA</h4>
-          <p>Optional Google Authenticator support. Enable with --enable-otp on first run.</p>
-        </div>
-        <div class="security-item">
-          <span class="security-icon" aria-hidden="true">&#x1F3E0;</span>
-          <h4>Self-Hosted</h4>
-          <p>Runs on your machine. No cloud backend. Only Telegram bot API messages leave the network.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="footer-links">
-        <a href="https://github.com/warlockee/1cmd-ai" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/warlockee/1cmd-ai/issues" target="_blank" rel="noopener">Issues</a>
-        <a href="https://github.com/warlockee/1cmd-ai/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
-      </div>
-      <p>Made by Erik. Open source, always.</p>
-    </div>
-  </footer>
-
-  <script>
-    // ========== Mobile nav toggle ==========
-    document.querySelector('.nav-toggle').addEventListener('click', function() {
-      document.querySelector('.nav-links').classList.toggle('open');
-    });
-
-    // Close mobile nav when a link is clicked
-    document.querySelectorAll('.nav-links a').forEach(function(link) {
-      link.addEventListener('click', function() {
-        document.querySelector('.nav-links').classList.remove('open');
-      });
-    });
-
-    // ========== Platform tabs ==========
-    document.querySelectorAll('.platform-tab').forEach(function(tab) {
-      tab.addEventListener('click', function() {
-        document.querySelectorAll('.platform-tab').forEach(function(t) { t.classList.remove('active'); });
-        document.querySelectorAll('.platform-guide').forEach(function(g) { g.classList.remove('active'); });
-        tab.classList.add('active');
-        document.getElementById('guide-' + tab.dataset.platform).classList.add('active');
-      });
-    });
-
-    // ========== Copy buttons ==========
-    document.querySelectorAll('.copy-btn').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var text = this.getAttribute('data-copy');
-        navigator.clipboard.writeText(text).then(function() {
-          btn.textContent = 'copied!';
-          btn.classList.add('copied');
-          setTimeout(function() {
-            btn.textContent = 'copy';
-            btn.classList.remove('copied');
-          }, 2000);
-        });
-      });
-    });
-
-    // ========== Scroll animations ==========
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var observer = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      }, { threshold: 0.1 });
-
-      document.querySelectorAll('.feature-card, .platform-card, .step').forEach(function(el) {
-        observer.observe(el);
-      });
+function drawStill() {
+  view = layout();
+  const dpr = Math.min(2, devicePixelRatio || 1), {W, H} = view;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  still = document.createElement("canvas"); still.width = canvas.width; still.height = canvas.height;
+  const g = still.getContext("2d"); g.scale(dpr, dpr);
+  const hero = mapBox.parentElement;
+  const ink = css("--ink", hero), acc = css("--accent", hero);
+  g.fillStyle = ink;
+  const r = Math.max(0.9, view.cell * 0.26);
+  g.globalAlpha = 0.3;
+  for (let row = 0; row < LAND.rows; row++) {
+    const lat = LAND.lat0 - row * LAND.step;
+    for (let col = 0; col < LAND.cols; col++) {
+      if (!bits[row * LAND.cols + col]) continue;
+      const lon = -180 + LAND.step / 2 + col * LAND.step;
+      if (lon < view.lonMin || lon > view.lonMax) continue;
+      g.beginPath(); g.arc(view.x(lon), view.y(lat), r, 0, 7); g.fill();
     }
-
-    // ========== Demo: split messenger + 3 terminals ==========
-    var chatEl  = document.getElementById('demo-chat');
-    var inputEl = document.getElementById('demo-input');
-    var termC   = document.getElementById('term-claude');
-    var termX   = document.getElementById('term-codex');
-    var termS   = document.getElementById('term-shell');
-
-    function addMsg(type, html, delay) {
-      return new Promise(function(resolve) {
-        setTimeout(function() {
-          var div = document.createElement('div');
-          div.className = 'msg msg-' + type;
-          div.innerHTML = html;
-          chatEl.appendChild(div);
-          chatEl.scrollTop = chatEl.scrollHeight;
-          resolve(div);
-        }, delay || 0);
-      });
-    }
-
-    // Show bot "typing..." and optionally light up terminals being worked on.
-    // Pass terminal body elements to glow, e.g. showTyping([termC, termS])
-    function showTyping(glowTerms) {
-      var div = document.createElement('div');
-      div.className = 'msg msg-typing';
-      div.innerHTML = '<span class="msg-label">onecmd-bot</span>typing\u2026';
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-
-      // Light up terminal edges
-      var cards = [];
-      if (glowTerms) {
-        glowTerms.forEach(function(el) {
-          var card = el.closest('.mini-term');
-          if (card) { card.classList.add('mini-term-glow'); cards.push(card); }
-        });
-      }
-
-      return function() {
-        if (div.parentNode) div.remove();
-        cards.forEach(function(c) { c.classList.remove('mini-term-glow'); });
-      };
-    }
-
-    function typeInput(text, ms) {
-      return new Promise(function(resolve) {
-        inputEl.textContent = '';
-        inputEl.classList.add('typing');
-        var i = 0;
-        var iv = setInterval(function() {
-          inputEl.textContent = text.slice(0, ++i);
-          if (i >= text.length) {
-            clearInterval(iv);
-            setTimeout(function() {
-              inputEl.textContent = '';
-              inputEl.classList.remove('typing');
-              resolve();
-            }, 300);
-          }
-        }, ms || 70);
-      });
-    }
-
-    function termLine(el, html) {
-      var div = document.createElement('div');
-      div.className = 'term-line';
-      div.innerHTML = html;
-      el.appendChild(div);
-      el.scrollTop = el.scrollHeight;
-    }
-
-    function termSet(el, lines) {
-      el.innerHTML = '';
-      lines.forEach(function(l) { termLine(el, l); });
-    }
-
-    function wait(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
-
-    // Bot label shorthand
-    var B = '<span class="msg-label">onecmd-bot</span>';
-
-    // ---- DEMO SEQUENCE ----
-    var demoRunning = false;
-
-    async function runDemo() {
-      if (demoRunning) return;
-      demoRunning = true;
-
-      // Reset everything
-      chatEl.innerHTML = '';
-      inputEl.textContent = '';
-      termSet(termC, [
-        '<span class="term-purple">claude</span> <span class="term-dim">~/project</span>',
-        '',
-        '<span class="term-dim">  Waiting for input\u2026</span>',
-        '',
-        '<span class="term-accent">></span> <span class="term-cursor"></span>',
-      ]);
-      termSet(termX, [
-        '<span class="term-highlight">$</span> codex <span class="term-warn">--model o4-mini</span>',
-        '<span class="term-dim">Running tests\u2026</span>',
-        '',
-        '  <span class="term-highlight">PASS</span> tests/auth.test.ts',
-        '  <span class="term-highlight">PASS</span> tests/db.test.ts',
-        '  <span class="term-warn">RUN </span> tests/api.test.ts\u2026',
-      ]);
-      termSet(termS, [
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$',
-        '<span class="term-cursor"></span>',
-      ]);
-
-      await wait(800);
-
-      // =========================================================
-      // ACT 1  \u2014  Activate & scan
-      // =========================================================
-      await typeInput('.mgr', 160);
-      await addMsg('user', '.mgr');
-      await wait(300);
-      await addMsg('bot', B + 'Manager mode on. Dot commands still work.');
-      await wait(700);
-
-      await typeInput("what's happening across all terminals?", 80);
-      await addMsg('user', "what\u2019s happening across all terminals?");
-      var rm = showTyping([termC, termX, termS]); await wait(1800); rm();
-      await addMsg('bot',
-        B + 'Scanned 3 terminals:\n\n' +
-        '<b>.1 claude</b> \u2014 idle, waiting for input\n' +
-        '<b>.2 codex</b> \u2014 running tests (2/5 passed)\n' +
-        '<b>.3 shell</b> \u2014 idle at prompt'
-      );
-
-      await wait(1200);
-
-      // =========================================================
-      // ACT 2  \u2014  Orchestrate all 3 (the money shot)
-      // =========================================================
-      await typeInput('tell claude to fix the login bug. when codex tests finish, deploy from shell.', 65);
-      await addMsg('user', 'tell claude to fix the login bug. when codex tests finish, deploy from shell.');
-      rm = showTyping([termC, termX, termS]); await wait(1400); rm();
-      await addMsg('bot', B + 'On it. Sending task to Claude, watching Codex, deploy queued.');
-
-      await wait(400);
-
-      // Claude starts
-      termSet(termC, [
-        '<span class="term-purple">claude</span> <span class="term-dim">~/project</span>',
-        '',
-        '<span class="term-accent">></span> fix the login bug in auth.py',
-        '',
-        '<span class="term-dim">  Reading auth.py\u2026</span>',
-      ]);
-      await wait(600);
-      termSet(termC, [
-        '<span class="term-purple">claude</span> <span class="term-dim">~/project</span>',
-        '',
-        '<span class="term-accent">></span> fix the login bug in auth.py',
-        '',
-        '<span class="term-dim">  Reading auth.py\u2026</span>',
-        '  <span class="term-highlight">Edit</span> auth.py:42',
-        '  <span class="term-dim">- if token == stored_token:</span>',
-        '  <span class="term-highlight">+ if hmac.compare_digest(token, stored_token):</span>',
-      ]);
-      await wait(700);
-
-      // Codex progresses
-      termSet(termX, [
-        '<span class="term-highlight">$</span> codex <span class="term-warn">--model o4-mini</span>',
-        '',
-        '  <span class="term-highlight">PASS</span> tests/auth.test.ts',
-        '  <span class="term-highlight">PASS</span> tests/db.test.ts',
-        '  <span class="term-highlight">PASS</span> tests/api.test.ts',
-        '  <span class="term-warn">RUN </span> tests/deploy.test.ts\u2026',
-      ]);
-      await wait(500);
-
-      // Claude done
-      termSet(termC, [
-        '<span class="term-purple">claude</span> <span class="term-dim">~/project</span>',
-        '',
-        '  <span class="term-highlight">Edit</span> auth.py:42',
-        '  <span class="term-dim">- if token == stored_token:</span>',
-        '  <span class="term-highlight">+ if hmac.compare_digest(token, stored_token):</span>',
-        '',
-        '  <span class="term-highlight">\u2713 Fixed.</span> <span class="term-dim">Timing-safe comparison.</span>',
-        '',
-        '<span class="term-accent">></span> <span class="term-cursor"></span>',
-      ]);
-      await wait(300);
-      await addMsg('bot', B + 'Claude fixed auth.py:42 \u2014 timing-safe comparison.');
-      await wait(800);
-
-      // Codex all pass
-      termSet(termX, [
-        '<span class="term-highlight">$</span> codex <span class="term-warn">--model o4-mini</span>',
-        '',
-        '  <span class="term-highlight">PASS</span> tests/auth.test.ts',
-        '  <span class="term-highlight">PASS</span> tests/db.test.ts',
-        '  <span class="term-highlight">PASS</span> tests/api.test.ts',
-        '  <span class="term-highlight">PASS</span> tests/deploy.test.ts',
-        '  <span class="term-highlight">PASS</span> tests/e2e.test.ts',
-        '',
-        '<span class="term-highlight">All 5 tests passed.</span>',
-      ]);
-      await wait(400);
-      await addMsg('bot', B + 'Codex: all 5 tests passed. Deploying\u2026');
-
-      // Shell deploys
-      await wait(300);
-      termSet(termS, [
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$',
-        '<span class="term-highlight">$</span> git pull && docker compose up -d --build',
-        '<span class="term-dim">Pulling latest\u2026</span>',
-        '<span class="term-dim">Building containers\u2026</span>',
-      ]);
-      await wait(900);
-      termSet(termS, [
-        '<span class="term-highlight">$</span> git pull && docker compose up -d --build',
-        '<span class="term-dim">Pulling latest\u2026 done</span>',
-        '<span class="term-dim">Building containers\u2026 done</span>',
-        '<span class="term-highlight">\u2713 Deployed.</span> <span class="term-dim">3 containers running.</span>',
-        '',
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$ <span class="term-cursor"></span>',
-      ]);
-      await wait(400);
-      await addMsg('bot', B + '\u2705 Deploy complete. 3 containers up.');
-
-      await wait(2000);
-
-      // =========================================================
-      // ACT 3  \u2014  Proactive alert (bot messages YOU unprompted)
-      // =========================================================
-
-      // Shell suddenly shows high disk
-      termSet(termS, [
-        '<span class="term-highlight">$</span> git pull && docker compose up -d --build',
-        '<span class="term-highlight">\u2713 Deployed.</span> <span class="term-dim">3 containers running.</span>',
-        '',
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$ df -h /',
-        'Filesystem  Size  Used  Avail Use%  Mounted on',
-        '/dev/sda1   100G  <span class="term-warn">93G</span>   7.0G  <span class="term-warn">93%</span>  /',
-      ]);
-
-      await wait(600);
-
-      // Bot alerts without being asked
-      await addMsg('bot',
-        B + '\u26a0\ufe0f <b>Disk alert</b>: /dev/sda1 is at <b>93%</b> (7GB free).\n' +
-        'I found 14.2GB of unused Docker images.\n' +
-        'Clean them up?'
-      );
-
-      await wait(1200);
-      await typeInput('yes', 200);
-      await addMsg('user', 'yes');
-      rm = showTyping([termS]); await wait(1200); rm();
-
-      termSet(termS, [
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$',
-        '<span class="term-highlight">$</span> docker image prune -af',
-        '<span class="term-dim">Deleted: sha256:a1b2c3\u2026  2.1GB</span>',
-        '<span class="term-dim">Deleted: sha256:d4e5f6\u2026  4.8GB</span>',
-        '<span class="term-dim">Deleted: sha256:789abc\u2026  7.3GB</span>',
-        '',
-        '<span class="term-highlight">Total reclaimed: 14.2GB</span>',
-      ]);
-
-      await wait(500);
-      await addMsg('bot', B + 'Done. Freed 14.2GB. Disk now at <b>79%</b>.');
-
-      await wait(2000);
-
-      // =========================================================
-      // ACT 4  \u2014  Crash detection + auto-restart
-      // =========================================================
-
-      // Nginx crashes in the shell
-      termSet(termS, [
-        '<span class="term-highlight">Total reclaimed: 14.2GB</span>',
-        '',
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$',
-        '',
-        '<span style="color:#f87171">nginx[2847]: signal 11 (SIGSEGV) received</span>',
-        '<span style="color:#f87171">nginx[2847]: worker process 2849 exited</span>',
-        '<span style="color:#f87171">systemd: nginx.service: Failed.</span>',
-      ]);
-
-      await wait(500);
-
-      // Bot detects it immediately
-      await addMsg('bot',
-        B + '\u2757 <b>Crash detected</b> in shell:\n' +
-        'nginx worker got SIGSEGV \u2014 service failed.\n\n' +
-        'Restart nginx?'
-      );
-
-      await wait(1000);
-      await typeInput('restart it', 130);
-      await addMsg('user', 'restart it');
-      rm = showTyping([termS]); await wait(1000); rm();
-
-      termSet(termS, [
-        '<span style="color:#f87171">systemd: nginx.service: Failed.</span>',
-        '',
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$',
-        '<span class="term-highlight">$</span> sudo systemctl restart nginx',
-        '<span class="term-dim">Restarting nginx\u2026</span>',
-      ]);
-      await wait(700);
-      termSet(termS, [
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$',
-        '<span class="term-highlight">$</span> sudo systemctl restart nginx',
-        '<span class="term-highlight">\u2713 nginx.service: active (running)</span>',
-        '',
-        '<span class="term-highlight">$</span> curl -sI localhost | head -1',
-        '<span class="term-highlight">HTTP/1.1 200 OK</span>',
-        '',
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$ <span class="term-cursor"></span>',
-      ]);
-      await wait(400);
-      await addMsg('bot', B + '\u2705 nginx restarted and responding (200 OK).');
-
-      await wait(2000);
-
-      // =========================================================
-      // ACT 5  \u2014  Background watch ("set it and forget it")
-      // =========================================================
-      await typeInput('watch codex. tell me when the refactor is done. im going to lunch', 65);
-      await addMsg('user', 'watch codex. tell me when the refactor is done. im going to lunch');
-      rm = showTyping([termX]); await wait(1100); rm();
-      await addMsg('bot', B + 'Got it. I\u2019ll watch terminal .2 and message you when Codex finishes. Enjoy lunch.');
-
-      // Codex starts a long task
-      termSet(termX, [
-        '<span class="term-highlight">$</span> codex <span class="term-warn">--model o4-mini</span>',
-        '',
-        '<span class="term-accent">></span> refactor api/ to use async handlers',
-        '',
-        '<span class="term-dim">  Analyzing 23 files\u2026</span>',
-        '  <span class="term-warn">[ 4/23 ]</span> api/routes.py',
-      ]);
-
-      await wait(1500);
-
-      // Time passes\u2026
-      termSet(termX, [
-        '<span class="term-accent">></span> refactor api/ to use async handlers',
-        '',
-        '  <span class="term-warn">[12/23]</span> api/middleware.py',
-        '  <span class="term-warn">[13/23]</span> api/auth.py',
-        '  <span class="term-dim">  Converting sync \u2192 async\u2026</span>',
-      ]);
-
-      await wait(1500);
-
-      // Codex finishes
-      termSet(termX, [
-        '<span class="term-accent">></span> refactor api/ to use async handlers',
-        '',
-        '  <span class="term-highlight">\u2713</span> 23/23 files refactored',
-        '  <span class="term-highlight">\u2713</span> All tests pass',
-        '',
-        '<span class="term-highlight">Refactor complete.</span> <span class="term-dim">+142 -89 lines</span>',
-        '',
-        '<span class="term-highlight">$</span> <span class="term-cursor"></span>',
-      ]);
-
-      await wait(600);
-
-      // Bot notifies you back
-      await addMsg('bot',
-        B + '\uD83C\uDF55 Hey \u2014 Codex finished the refactor.\n\n' +
-        '23 files converted to async.\n' +
-        'All tests pass. +142 -89 lines.\n\n' +
-        'Ready to review when you\u2019re back.'
-      );
-
-      await wait(2500);
-
-      // =========================================================
-      // ACT 6  \u2014  Memory + custom rules
-      // =========================================================
-      await typeInput('remember: always run tests before deploying to prod', 75);
-      await addMsg('user', 'remember: always run tests before deploying to prod');
-      rm = showTyping(); await wait(500); rm();  // no terminal — memory is internal
-      await addMsg('bot', B + '\u2705 Saved to memory. I\u2019ll enforce this on future deploys.');
-
-      await wait(1500);
-
-      // =========================================================
-      // ACT 7  \u2014  Quick manual mode demo (emoji keystrokes)
-      // =========================================================
-      await typeInput('.3', 200);
-      await addMsg('user', '.3');
-      await wait(300);
-      await addMsg('bot',
-        B + '<b>.3 shell</b>\n' +
-        '<pre>' +
-        'erik@server:~/project$\n' +
-        '$ sudo systemctl restart nginx\n' +
-        '\u2713 nginx.service: active (running)\n' +
-        '\n' +
-        '$ curl -sI localhost | head -1\n' +
-        'HTTP/1.1 200 OK\n' +
-        '\n' +
-        'erik@server:~/project$ \u2588' +
-        '</pre>'
-      );
-      await wait(800);
-
-      // User sends Ctrl+C via emoji
-      await typeInput('\u2764\ufe0fc', 180);
-      await addMsg('user', '\u2764\ufe0fc');
-      termSet(termS, [
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$',
-        '^C',
-        '<span class="term-accent">erik@server</span>:<span class="term-warn">~/project</span>$ <span class="term-cursor"></span>',
-      ]);
-      await wait(400);
-
-      await typeInput('htop', 160);
-      await addMsg('user', 'htop');
-      await wait(300);
-      termSet(termS, [
-        '<span class="term-accent">  htop \u2014 erik@server</span>',
-        '',
-        '  PID  USER   CPU%  MEM%  COMMAND',
-        '  <span class="term-highlight">2103</span>  erik   <span class="term-warn">34.2</span>  12.1  node server.js',
-        '  <span class="term-highlight">2847</span>  root    8.1   3.4  nginx: master',
-        '  <span class="term-highlight">3201</span>  erik    4.7   8.9  python onecmd',
-        '  <span class="term-highlight">3344</span>  erik    2.1   1.2  docker compose',
-        '  <span class="term-dim">\u2026</span>',
-        '',
-        '  <span class="term-dim">Tasks: 47, Load: 0.82 0.71 0.63</span>',
-      ]);
-
-      await wait(2500);
-
-      // =========================================================
-      // ACT 8  \u2014  Multi-platform tease
-      // =========================================================
-
-      // Back to manager mode
-      await typeInput('.mgr', 160);
-      await addMsg('user', '.mgr');
-      await wait(200);
-      await addMsg('bot', B + 'Manager mode on.');
-      await wait(600);
-
-      await typeInput('.health', 160);
-      await addMsg('user', '.health');
-      await wait(300);
-      await addMsg('bot',
-        B + '<b>Health Report</b>\n' +
-        'Uptime: 4h 23m\n' +
-        'Terminals: 3\n' +
-        'Manager: on\n' +
-        'Connectors: <b>telegram</b>, <b>slack</b>\n' +
-        'LLM: gemini-2.5-pro (fallback: claude)\n' +
-        'Memory: 7 items\n' +
-        'Background tasks: 1 active'
-      );
-
-      // Hold final state
-      await wait(6000);
-
-      demoRunning = false;
-      runDemo();
-    }
-
-    // Start demo when visible
-    var demoObserver = new IntersectionObserver(function(entries) {
-      if (entries[0].isIntersecting) {
-        runDemo();
-      }
-    }, { threshold: 0.2 });
-
-    demoObserver.observe(document.querySelector('.demo-split'));
-
-    // ========== Admin UI Tabs ==========
-    (function() {
-      var tabs = document.querySelectorAll('.ui-tab');
-      var panels = document.querySelectorAll('.ui-panel');
-      var cycleTimer = null;
-      var TAB_IDS = ['ui-terminals','ui-cron','ui-editor','ui-webhooks','ui-connectors'];
-      var currentIdx = 0;
-      var userInteracted = false;
-
-      function activateTab(id) {
-        tabs.forEach(function(t) { t.classList.toggle('active', t.getAttribute('data-tab') === id); });
-        panels.forEach(function(p) { p.classList.toggle('active', p.id === id); });
-        currentIdx = TAB_IDS.indexOf(id);
-      }
-
-      // Click handler
-      tabs.forEach(function(tab) {
-        tab.addEventListener('click', function() {
-          activateTab(this.getAttribute('data-tab'));
-          userInteracted = true;
-          clearInterval(cycleTimer);
-          // Resume auto-cycle after 10s of no clicks
-          setTimeout(function() {
-            userInteracted = false;
-            startCycle();
-          }, 10000);
-        });
-      });
-
-      // Auto-cycle
-      function startCycle() {
-        clearInterval(cycleTimer);
-        cycleTimer = setInterval(function() {
-          if (userInteracted) return;
-          currentIdx = (currentIdx + 1) % TAB_IDS.length;
-          activateTab(TAB_IDS[currentIdx]);
-        }, 4000);
-      }
-
-      // Start cycling when section is visible
-      var uiObserver = new IntersectionObserver(function(entries) {
-        if (entries[0].isIntersecting) {
-          startCycle();
-        } else {
-          clearInterval(cycleTimer);
-        }
-      }, { threshold: 0.2 });
-
-      var uiSection = document.getElementById('admin-ui');
-      if (uiSection) uiObserver.observe(uiSection);
-    })();
-  </script>
-
-  <!-- Sync version badge with repo -->
-  <script>
-    (function() {
-      fetch('https://raw.githubusercontent.com/warlockee/1cmd-ai/main/pyproject.toml')
-        .then(function(r) { return r.text(); })
-        .then(function(t) {
-          var m = t.match(/^version\s*=\s*"([^"]+)"/m);
-          if (m) {
-            var badge = document.getElementById('version-badge');
-            if (badge) badge.textContent = 'v' + m[1] + ' -- open source';
-          }
-        })
-        .catch(function() {});
-    })();
-  </script>
-
+  }
+  g.globalAlpha = 0.9; g.strokeStyle = acc; g.lineWidth = 1.5;
+  for (const n of NODES) { const q = curve(view, n); g.beginPath(); g.moveTo(q.a.x, q.a.y); g.quadraticCurveTo(q.c.x, q.c.y, q.b.x, q.b.y); g.stroke(); }
+  g.globalAlpha = 1;
+  const fs = view.narrow ? 11 : 13;
+  g.font = "500 " + fs + "px 'JetBrains Mono', ui-monospace, monospace";
+  g.textBaseline = "middle";
+  const show = view.narrow ? {"in-l4x4": "b"} : null;
+  const halo = css("--field", hero);
+  const label = (text, x, y) => { g.lineWidth = 4; g.strokeStyle = halo; g.lineJoin = "round"; g.strokeText(text, x, y); g.fillStyle = ink; g.fillText(text, x, y); };
+  for (const n of NODES) {
+    const px = view.x(n.lon), py = view.y(n.lat);
+    g.fillStyle = ink; g.beginPath(); g.arc(px, py, 3.6, 0, 7); g.fill();
+    if (n.wall) { g.strokeStyle = ink; g.lineWidth = 1.5; const s = 9;
+      g.beginPath(); g.moveTo(px - 3, py - s); g.lineTo(px - s, py - s); g.lineTo(px - s, py + s); g.lineTo(px + s, py + s); g.lineTo(px + s, py - s); g.lineTo(px + 3, py - s); g.stroke(); }
+    if (show && !show[n.name]) continue;
+    const side = show ? show[n.name] : n.side;
+    const tw = g.measureText(n.name).width, off = n.wall ? 15 : 9;
+    let tx = px + off, ty = py, al = "left";
+    if (side === "l") { tx = px - off; al = "right"; }
+    if (side === "b") { tx = px; ty = py + off + 6; al = "center"; }
+    if (side === "t") { tx = px; ty = py - off - 6; al = "center"; }
+    if (al === "center") tx = Math.max(tw / 2 + 4, Math.min(W - tw / 2 - 4, tx));
+    if (al === "left") tx = Math.min(tx, W - tw - 4);
+    if (al === "right") tx = Math.max(tx, tw + 4);
+    g.textAlign = al; label(n.name, tx, ty);
+  }
+  const hx = view.x(HUB.lon), hy = view.y(HUB.lat);
+  g.fillStyle = acc; g.beginPath(); g.arc(hx, hy, 6.5, 0, 7); g.fill();
+  g.strokeStyle = acc; g.lineWidth = 1.5; g.beginPath(); g.arc(hx, hy, 12, 0, 7); g.stroke();
+  g.font = "600 " + (fs + 2) + "px 'Space Grotesk', ui-sans-serif, sans-serif"; g.textAlign = "left";
+  label("your hub", hx + 17, hy + 1);
+  frame(performance.now());
+}
+
+function frame(now) {
+  if (!still) return;
+  const c = canvas.getContext("2d"), dpr = canvas.width / view.W;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(still, 0, 0);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = css("--accent", mapBox.parentElement);
+  NODES.forEach((n, i) => {
+    const q = curve(view, n), len = Math.hypot(q.b.x - q.a.x, q.b.y - q.a.y);
+    const period = 2200 + len * 3.2, t = ((now / period) + i * 0.37) % 1;
+    const p = at(q, paused ? 0.62 : t);
+    c.globalAlpha = paused ? 0.9 : Math.min(1, Math.sin(Math.PI * t) * 1.6);
+    c.beginPath(); c.arc(p.x, p.y, 3.2, 0, 7); c.fill();
+  });
+  c.globalAlpha = 1;
+  if (!paused && onScreen) raf = requestAnimationFrame(frame);
+}
+function play() { cancelAnimationFrame(raf); if (!paused && onScreen) raf = requestAnimationFrame(frame); else frame(performance.now()); }
+
+pauseBtn.addEventListener("click", () => { paused = !paused; pauseBtn.textContent = paused ? "Play" : "Pause";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); play(); });
+if (reduce.matches) { pauseBtn.hidden = true; }
+reduce.addEventListener("change", e => { paused = e.matches; pauseBtn.hidden = e.matches; play(); });
+new IntersectionObserver(es => { onScreen = es[0].isIntersecting; play(); }).observe(mapBox);
+let lastW = 0;
+const mapRO = new ResizeObserver(() => { if (mapBox.clientWidth !== lastW) { lastW = mapBox.clientWidth; drawStill(); } });
+mapRO.observe(mapBox);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { drawStill(); drawFigs(); });
+if (document.fonts) document.fonts.ready.then(() => { drawStill(); drawFigs(); });
+
+/* --- join figure: one machine, one outbound line, the hub --- */
+const SVGNS = "http://www.w3.org/2000/svg";
+function server(x, y, w, name) {
+  const h = 46;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+    <line x1="${x + 12}" y1="${y + 15}" x2="${x + w * 0.45}" y2="${y + 15}" stroke="var(--rule)" stroke-width="5" stroke-linecap="round"/>
+    <line x1="${x + 12}" y1="${y + 30}" x2="${x + w * 0.45}" y2="${y + 30}" stroke="var(--rule)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${x + w - 16}" cy="${y + 23}" r="4.5" fill="var(--accent)"/>
+    <text class="m" x="${x + w / 2}" y="${y + h + 22}" text-anchor="middle">${name}</text></g>`;
+}
+function hub(x, y) {
+  return `<g><circle cx="${x}" cy="${y}" r="22" fill="var(--accent)"/><circle cx="${x}" cy="${y}" r="32" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <circle cx="${x}" cy="${y}" r="7" fill="var(--bg)"/></g>`;
+}
+function arrowHead(x, y, ang) {
+  const a = 9, s = 0.45;
+  return `<path d="M${x} ${y} L${x - a * Math.cos(ang - s)} ${y - a * Math.sin(ang - s)} M${x} ${y} L${x - a * Math.cos(ang + s)} ${y - a * Math.sin(ang + s)}" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+}
+function drawJoin(box) {
+  const W = box.clientWidth, H = box.clientHeight, sw = Math.min(170, W * 0.36);
+  const sx = 4, sy = H / 2 - 23, hx = W - 40, hy = H / 2;
+  const x1 = sx + sw + 10, x2 = hx - 42;
+  box.innerHTML = `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}">
+    ${server(sx, sy, sw, "ca-4090x2")}
+    <line x1="${x1}" y1="${hy}" x2="${x2}" y2="${hy}" stroke="var(--accent)" stroke-width="2.5"/>
+    ${arrowHead(x2, hy, 0)}
+    <text x="${(x1 + x2) / 2}" y="${hy - 16}" text-anchor="middle">${x2 - x1 > 180 ? "outbound HTTPS only" : "outbound only"}</text>
+    <text class="q" x="${(x1 + x2) / 2}" y="${hy + 28}" text-anchor="middle">no open port</text>
+    ${hub(hx, hy)}
+    <text x="${hx}" y="${hy + 56}" text-anchor="middle">hub</text></svg>`;
+}
+
+/* --- reach figure: three walled networks, lines out through gaps, ssh back down --- */
+function drawReach(box) {
+  const W = box.clientWidth, H = box.clientHeight, hx = W / 2, hy = 38;
+  const sites = [["office NAT", "za-a10x1"], ["university lab", "in-l4x4"], ["home router", "au-4090x1"]];
+  const n = sites.length, gap = Math.max(10, W * 0.04), bw = (W - gap * (n - 1)) / n, top = H * 0.48, bh = H - top - 34;
+  let out = `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}">`;
+  sites.forEach(([where, name], i) => {
+    const x = i * (bw + gap), cx = x + bw / 2, sw = Math.min(124, bw - 24), my = top + 30;
+    const lineTop = hy + 30, mid = (top + lineTop) / 2;
+    out += `<path d="M${cx} ${my} C ${cx} ${mid}, ${hx} ${mid}, ${hx} ${lineTop}" stroke="var(--accent)" stroke-width="2.5" fill="none"/>`;
+    if (i === 1) out += `<path d="M${cx + 9} ${my} C ${cx + 9} ${mid + 6}, ${hx + 9} ${mid + 6}, ${hx + 9} ${lineTop + 2}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>`;
+    out += `<path d="M${cx - 14} ${top} H${x} V${top + bh} H${x + bw} V${top} H${cx + 14}" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linejoin="round"/>`;
+    out += server(cx - sw / 2, my, sw, name).replace(/<text[^>]*>[^<]*<\/text>/, "");
+    out += `<text class="m" x="${cx}" y="${my + 66}" text-anchor="middle">${name}</text>`;
+    out += `<text class="q" x="${cx}" y="${top + bh + 24}" text-anchor="middle">${where}</text>`;
+  });
+  out += hub(hx, hy);
+  out += `<text x="${hx + 42}" y="${hy + 5}">hub</text>`;
+  out += `<text x="${hx + 16}" y="${top - 12}">ssh comes back</text>`;
+  out += `</svg>`;
+  box.innerHTML = out;
+}
+
+/* --- fleet panel (sample data) --- */
+const FLEET = [
+  {name:"jp-l40sx4", tags:"llm-train", gpus:4, busy:3, disk:61},
+  {name:"in-l4x4", tags:"llm-train", gpus:4, busy:4, disk:96},
+  {name:"br-t4x4", tags:"eval", gpus:4, busy:1, disk:44},
+  {name:"ca-4090x2", tags:"vision", gpus:2, busy:0, disk:37},
+  {name:"hk-3090x2", tags:"vision", gpus:2, busy:1, disk:72},
+  {name:"au-4090x1", tags:"home", gpus:1, busy:1, disk:58},
+  {name:"za-a10x1", tags:"web", gpus:1, busy:0, disk:83}
+];
+function drawFleet() {
+  const total = FLEET.reduce((s, m) => s + m.gpus, 0), busy = FLEET.reduce((s, m) => s + m.busy, 0);
+  const hot = FLEET.filter(m => m.disk >= 90).length;
+  const rows = FLEET.map(m => `<div class="nm">${m.name}<span class="tags">${m.tags}</span></div>
+    <div class="cells" aria-label="${m.gpus ? m.busy + " of " + m.gpus + " GPUs busy" : "no GPU"}">${m.gpus ? Array.from({length: m.gpus}, (_, i) => `<i class="${i < m.busy ? "on" : ""}"></i>`).join("") : `<span>${m.cpu} CPU cores, no GPU</span>`}</div>
+    <div class="disk${m.disk >= 90 ? " hot" : ""}">disk ${m.disk}%</div>`).join("");
+  document.getElementById("fleet").innerHTML = `<div class="sum">
+      <div><b>${FLEET.length} of ${FLEET.length}</b>machines online</div>
+      <div><b>${busy} of ${total}</b>GPUs busy</div>
+      <div><b>${hot}</b>disk almost full</div></div>
+    <div class="rows">${rows}</div>`;
+}
+
+/* --- heartbeat trace: a check-in every 30 s, four marked moments --- */
+function drawTrace(box) {
+  const W = box.clientWidth, H = box.clientHeight, base = H * 0.62, step = Math.max(9, W / 140);
+  let d = `M0 ${base}`;
+  for (let x = 0; x < W; x += step) d += ` L${x + step * 0.35} ${base} L${x + step * 0.5} ${base - H * 0.32} L${x + step * 0.62} ${base + H * 0.12} L${x + step * 0.75} ${base} L${x + step} ${base}`;
+  const left = box.getBoundingClientRect().left, lis = [...document.querySelectorAll(".events li")];
+  const firstTop = lis.length ? lis[0].offsetTop : 0;
+  const marks = lis.filter(li => li.offsetTop === firstTop).map(li => { const x = li.getBoundingClientRect().left - left + 1;
+    return `<line x1="${x}" y1="${base - H * 0.55}" x2="${x}" y2="${H}" stroke="var(--accent)" stroke-width="2"/>`; }).join("");
+  box.innerHTML = `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" stroke="var(--ink2)" stroke-width="1.2" fill="none" opacity=".55"/>${marks}</svg>`;
+}
+
+const figs = [["joinfig", drawJoin], ["reachfig", drawReach], ["trace", drawTrace]];
+function drawFigs() { for (const [id, fn] of figs) { const el = document.getElementById(id); if (el.clientWidth) fn(el); } }
+const figRO = new ResizeObserver(drawFigs);
+for (const [id] of figs) figRO.observe(document.getElementById(id));
+drawFleet();
+drawFigs();
+}
+</script>
 </body>
 </html>
