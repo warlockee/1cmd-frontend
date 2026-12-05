@@ -88,6 +88,19 @@ svg .m{font-family:var(--mono);font-weight:500;font-size:13px}
 svg .q{fill:var(--ink2)}
 .cmd{font:500 clamp(17px,2.4vw,28px)/1.3 var(--mono);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;overflow-wrap:anywhere;margin-bottom:24px}
 .cmd b{font-weight:500;color:var(--accent-ink)}
+/* set it up */
+.steps{list-style:none;padding:0;margin:clamp(28px,4vw,44px) 0 0;display:grid;gap:18px;counter-reset:step}
+@media(min-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.steps li{counter-increment:step;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:22px 22px 24px}
+.steps li::before{content:"0" counter(step);font:500 14px var(--mono);color:var(--accent-ink)}
+.steps h3{font:600 21px/1.25 var(--display);letter-spacing:-.01em;margin:10px 0 8px}
+.steps p{margin:0;color:var(--ink2);font-size:16px}
+.steps .ln{display:block;font:500 13.5px/1.5 var(--mono);color:var(--ink);background:var(--zone);border-radius:6px;padding:10px 12px;margin-top:14px;overflow-wrap:anywhere}
+.need{margin-top:clamp(24px,3vw,36px);display:grid;gap:8px 40px;color:var(--ink2);font-size:16px}
+@media(min-width:900px){.need{grid-template-columns:minmax(0,3fr) minmax(0,9fr)}}
+.need b{color:var(--ink);font-weight:500}
+.need ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.need a{color:var(--ink)}
 /* fleet panel */
 .panel{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px 20px}
 .sum{display:flex;gap:28px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:6px}
@@ -143,15 +156,16 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   <nav aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="32" cy="32" r="9"/><path d="M8 12 Q20 19 25 26M56 12 Q44 19 39 26M32 58 V42"/></g></svg>1cmd</a>
     <a href="#join">How it works</a>
+    <a href="#setup">Set it up</a>
     <a class="hide-s" href="https://github.com/warlockee/1cmd-ai/blob/main/docs/hub.md">Guide</a>
     <a href="https://github.com/warlockee/1cmd-ai">GitHub</a>
   </nav>
   <div class="wrap">
     <h1>Build your own compute network.</h1>
-    <p class="lede">1cmd joins your GPUs and servers, wherever they run, into one network that you host and run from your phone.</p>
+    <p class="lede">1cmd is open-source software you install on a server of your own. It joins your GPUs and servers, wherever they run, into one network you run from your phone.</p>
     <div class="actions">
       <a class="btn solid" href="https://github.com/warlockee/1cmd-ai">Get it on GitHub</a>
-      <a class="btn line" href="#join">See how it works</a>
+      <a class="btn line" href="#setup">Set it up yourself</a>
     </div>
   </div>
   <div class="map" id="map">
@@ -237,6 +251,30 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
         <li><time>17:31</time>A Claude session exited. It was restarted on the same conversation.</li>
       </ol>
       <p class="note">Sample day.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band zone" id="setup" aria-labelledby="setup-h">
+  <div class="wrap">
+    <div class="copy">
+      <h2 id="setup-h">You set it up yourself, in three steps.</h2>
+      <p>There is no account to open and no service of ours in the middle. You install the hub from GitHub on your own server, and it is yours.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Start the hub</h3><p>On a small Linux server that stays on. It asks for your Telegram bot token, then prints a pairing code.</p><code class="ln">curl -fsSL https://1cmd.ai/hub.sh | bash</code></li>
+      <li><h3>Pair your phone</h3><p>Send the code to your bot. From then on it answers you and nobody else.</p></li>
+      <li><h3>Add your machines</h3><p>Send <code>.join</code> to the bot and paste the line it gives you on each machine.</p><code class="ln">curl -fsSL your-hub/j/&lt;code&gt; | sh</code></li>
+    </ol>
+    <div class="need">
+      <b>What you need first</b>
+      <ul>
+        <li>A Linux server that stays on. 2 GB of memory is enough.</li>
+        <li>A web address with HTTPS that reaches it, so your machines can call in.</li>
+        <li>A Telegram bot, free from @BotFather.</li>
+        <li>Claude Code on that server, signed in with your claude.ai account.</li>
+        <li>The <a href="https://github.com/warlockee/1cmd-ai/blob/main/docs/hub.md">hub guide</a> walks through each of these.</li>
+      </ul>
     </div>
   </div>
 </section>
