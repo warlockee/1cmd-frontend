@@ -72,24 +72,29 @@ nav a:not(.brand):hover{color:var(--ink);text-decoration:underline;text-underlin
 .btn.solid:hover{background:color-mix(in srgb,var(--ink) 82%,var(--bg))}
 .btn.line{color:var(--ink)}
 .btn.line:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.map{position:relative;margin-top:clamp(28px,4vw,48px);height:var(--map-h,460px)}
-.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map{position:relative;margin-top:clamp(28px,4vw,48px);height:calc(var(--map-h,460px) + var(--lift,0px))}
+.map canvas{position:absolute;left:0;bottom:0;width:100%;height:var(--map-h,460px);display:block}
 .pause{position:absolute;left:0;bottom:14px;font:500 13px var(--text);color:var(--ink2);background:none;border:1px solid var(--rule);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
 .pause:hover{color:var(--ink);border-color:var(--ink)}
-.agent{position:absolute;left:var(--ax,50%);top:var(--ay,22%);transform:translate(-50%,-50%);width:340px;display:grid;gap:3px;
-  padding:11px 14px 12px;border-radius:9px;background:var(--ink);color:var(--bg);font:500 13px/1.45 var(--mono);white-space:nowrap;overflow:hidden}
-.agent .a-who{font:500 12px/1.4 var(--text);display:flex;justify-content:space-between;gap:12px}
-.agent .a-who span{opacity:.66}
-.agent .a-who #afree{font-variant-numeric:tabular-nums;transition:opacity .4s}
-.agent .a-cmd::after{content:"";display:inline-block;width:7px;height:1.05em;margin-left:2px;vertical-align:-2px;background:var(--accent);animation:caret 1s steps(1) infinite}
-.agent.still .a-cmd::after{display:none}
-@keyframes caret{50%{opacity:0}}
-.agent .a-cmd::before{content:"\203A\00a0";color:var(--accent)}
-.agent .a-res{min-height:1.45em}
-.agent .a-res:not(:empty)::before{content:"\2192\00a0";color:var(--accent)}
-.map.narrow{height:calc(var(--map-h,200px) + 100px)}
-.map.narrow canvas{top:auto;height:var(--map-h,200px)}
-.map.narrow .agent{left:0;right:0;top:0;width:auto;transform:none;font-size:12px}
+.agent{position:absolute;left:var(--ax,50%);bottom:calc(var(--map-h,460px) - var(--ay,100px) + 30px);transform:translateX(-50%);width:380px;
+  display:grid;gap:6px;padding:12px 14px 13px;border-radius:10px;background:var(--ink);color:var(--bg);font:400 13px/1.45 var(--text)}
+.map.narrow .agent{left:0;right:0;top:0;bottom:auto;width:auto;transform:none}
+.a-head{display:flex;align-items:center;gap:7px;font-weight:500}
+.a-head svg{width:15px;height:15px;color:var(--accent);flex:none}
+.a-head small{font-size:12px;font-weight:400;opacity:.6}
+#afree{margin-left:auto;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;transition:opacity .4s}
+.a-task{font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}
+.a-think{font-feature-settings:"calt" 0;min-height:1.45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-tool{display:flex;align-items:center;gap:8px;min-height:24px;font:500 12px var(--mono);white-space:nowrap}
+.a-tool code{font-size:12px;padding:3px 8px;border-radius:5px;background:color-mix(in srgb,var(--bg) 13%,transparent)}
+.a-tool code:empty{display:none}
+.a-mark{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--bg) 25%,transparent);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.agent[data-s=idle] .a-mark{visibility:hidden}
+.agent[data-s=done] .a-mark{animation:none;border:0;border-radius:0;display:grid;place-items:center}
+.agent[data-s=done] .a-mark::before{content:"\2713";color:var(--accent);font:600 13px/1 var(--text)}
+.agent.still .a-mark{animation:none}
+#ares{opacity:.72}
+@keyframes spin{to{transform:rotate(1turn)}}
 /* sections */
 .split{display:grid;gap:clamp(32px,5vw,72px);align-items:center}
 @media(min-width:900px){.split{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.split.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.split.flip .copy{order:2}}
@@ -196,8 +201,13 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
     </div>
   </div>
   <div class="map" id="map">
-    <canvas id="world" role="img" aria-label="A world map. Machines on six continents are each wired to one hub. An agent on the hub lists the pool and finds 11 of 18 GPUs free. It starts four jobs on machines it picks, their GPUs light up one machine after another, and the results travel back to the agent."></canvas>
-    <div class="agent" id="agent" aria-hidden="true"><span class="a-who"><span>your agent, on your hub</span><span id="afree"></span></span><span class="a-cmd" id="acmd"></span><span class="a-res" id="ares"></span></div>
+    <canvas id="world" role="img" aria-label="A world map. Machines on six continents are each wired to one hub. You ask once; an agent on the hub decides the rest. It lists the pool and finds 11 of 18 GPUs free. It starts four jobs on machines it picks, their GPUs light up one machine after another, and the results travel back to the agent."></canvas>
+    <div class="agent" id="agent" data-s="idle" aria-hidden="true">
+      <div class="a-head"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0c.5 4.6 3.4 7.5 8 8-4.6.5-7.5 3.4-8 8-.5-4.6-3.400-7.500-8-8 4.600-.5 7.500-3.400 8-8z"/></svg>Your agent <small>on your hub</small><span id="afree"></span></div>
+      <div class="a-task">You asked once: &ldquo;Run tonight&rsquo;s jobs on whatever is free.&rdquo;</div>
+      <div class="a-think" id="athink"></div>
+      <div class="a-tool"><span class="a-mark"></span><code id="acmd"></code><span id="ares"></span></div>
+    </div>
     <button class="pause" id="pause" type="button" aria-pressed="false">Pause</button>
   </div>
 </header>
@@ -367,12 +377,12 @@ const NODES = [
 ];
 /* One loop: the agent looks at the pool, puts four jobs on free GPUs, then the results come home. */
 const STEPS = [
-  {call:"pool_list", list:true, res:"7 machines, 11 GPUs free"},
-  {call:"pool_run jp-l40sx4 python train.py", to:"jp-l40sx4", take:1, res:"running on GPU 3"},
-  {call:"pool_run ca-4090x2 python eval.py", to:"ca-4090x2", take:2, res:"running on 2 GPUs"},
-  {call:"pool_run br-t4x4 python embed.py", to:"br-t4x4", take:4, res:"running on 4 GPUs"},
-  {call:"pool_run hk-3090x2 pytest -q", to:"hk-3090x2", take:2, res:"running on 2 GPUs"},
-  {call:"", collect:true, res:"4 jobs finished, results are back"}
+  {think:"Checking what is free across the cluster.", call:"pool_list", list:true, res:"11 GPUs free"},
+  {think:"jp-l40sx4 has one GPU free. Training goes there.", call:"pool_run jp-l40sx4 python train.py", to:"jp-l40sx4", take:1, res:"started"},
+  {think:"ca-4090x2 is idle. Evals go there.", call:"pool_run ca-4090x2 python eval.py", to:"ca-4090x2", take:2, res:"started"},
+  {think:"br-t4x4 is idle. Embeddings go there.", call:"pool_run br-t4x4 python embed.py", to:"br-t4x4", take:4, res:"started"},
+  {think:"hk-3090x2 is idle. Tests go there.", call:"pool_run hk-3090x2 pytest -q", to:"hk-3090x2", take:2, res:"started"},
+  {think:"Waiting for the results.", think2:"All four finished. The results are back.", call:"4 jobs running", call2:"4 jobs finished", collect:true, res:""}
 ];
 const RUNS = STEPS.filter(s => s.to), TOTAL = NODES.reduce((a, n) => a + n.gpus, 0), HELD = NODES.reduce((a, n) => a + n.held, 0);
 const STEP_MS = 4400;
@@ -385,7 +395,7 @@ function css(v, scope) { (scope || document.body).append(probe); probe.style.col
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const mapBox = document.getElementById("map"), canvas = document.getElementById("world"), pauseBtn = document.getElementById("pause");
-const aCmd = document.getElementById("acmd"), aRes = document.getElementById("ares"), aFree = document.getElementById("afree"), card = document.getElementById("agent");
+const aThink = document.getElementById("athink"), aCmd = document.getElementById("acmd"), aRes = document.getElementById("ares"), aFree = document.getElementById("afree"), card = document.getElementById("agent");
 let view = null, still = null, paused = reduce.matches, onScreen = true, raf = 0, clock = 0, last = 0;
 
 function layout() {
@@ -453,14 +463,16 @@ function drawStill() {
     if (al === "left") tx = Math.min(tx, W - tw - 4);
     if (al === "right") tx = Math.max(tx, tw + 4);
     g.textAlign = al; label(n.name, tx, ty);
-    if (!view.narrow) { const cw = n.gpus * 8 + (n.gpus - 1) * 3;
+    if (W >= 960) { const cw = n.gpus * 8 + (n.gpus - 1) * 3;
       n.cells = {x: al === "left" ? tx : al === "right" ? tx - cw : tx - cw / 2, y: ty + fs * 0.5 + 6}; }
   }
   const hx = view.x(HUB.lon), hy = view.y(HUB.lat);
   mapBox.style.setProperty("--ax", hx + "px"); mapBox.style.setProperty("--ay", hy + "px");
+  mapBox.style.setProperty("--lift", (view.narrow ? card.offsetHeight + 12 : Math.max(0, card.offsetHeight + 34 - hy)) + "px");
+  g.strokeStyle = acc; g.lineWidth = 1.5; g.beginPath(); g.moveTo(hx, hy - 12); g.lineTo(hx, view.narrow ? 0 : hy - 30); g.stroke();
   g.fillStyle = acc; g.beginPath(); g.arc(hx, hy, 6.5, 0, 7); g.fill();
-  g.strokeStyle = acc; g.lineWidth = 1.5; g.beginPath(); g.arc(hx, hy, 12, 0, 7); g.stroke();
-  if (view.narrow) { g.font = "600 " + (fs + 2) + "px 'Space Grotesk', ui-sans-serif, sans-serif"; g.textAlign = "left"; label("your hub", hx + 17, hy + 1); }
+  g.beginPath(); g.arc(hx, hy, 12, 0, 7); g.stroke();
+  g.font = "600 " + (fs + 2) + "px 'Space Grotesk', ui-sans-serif, sans-serif"; g.textAlign = "left"; label("your hub", hx + 17, hy + 1);
   frame(performance.now());
 }
 
@@ -491,9 +503,14 @@ function frame(now) {
   const i = paused ? 2 : Math.floor(clock / STEP_MS) % STEPS.length, t = paused ? 0.68 : (clock % STEP_MS) / STEP_MS;
   const step = STEPS[i], hero = mapBox.parentElement;
   card.classList.toggle("still", paused);
-  say(aCmd, paused ? step.call : step.call.slice(0, Math.ceil(step.call.length * clamp(t / 0.12))));
-  if (say(aRes, paused || t >= 0.8 ? step.res : "") && aRes.textContent && !paused && card.animate)
-    card.animate([{boxShadow: "0 0 0 0 rgba(255,79,0,.6)"}, {boxShadow: "0 0 0 14px rgba(255,79,0,0)"}], {duration: 800, easing: "ease-out"});
+  const st = paused || t >= 0.8 ? "done" : t >= 0.1 ? "run" : "idle";
+  if (card.dataset.s !== st) card.dataset.s = st;
+  if (say(aThink, st === "done" && step.think2 ? step.think2 : step.think) && !paused && aThink.animate)
+    aThink.animate([{opacity: 0, transform: "translateY(3px)"}, {opacity: 1, transform: "none"}], {duration: 350, easing: "ease-out"});
+  say(aCmd, st === "idle" ? "" : st === "done" && step.call2 ? step.call2 : step.call);
+  say(aRes, st === "done" ? step.res : "");
+  if (st === "done" && card.dataset.lit !== String(i) && !paused && card.animate) { card.dataset.lit = String(i);
+    card.animate([{boxShadow: "0 0 0 0 rgba(255,79,0,.6)"}, {boxShadow: "0 0 0 14px rgba(255,79,0,0)"}], {duration: 800, easing: "ease-out"}); }
   const used = NODES.reduce((a, n) => a + mine(n, i, t), 0), known = i > 0 || t >= 0.8;
   say(aFree, (TOTAL - HELD - Math.round(used)) + " of " + TOTAL + " GPUs free"); aFree.style.opacity = known ? ".66" : "0";
 
@@ -537,6 +554,9 @@ function frame(now) {
         c.beginPath(); c.arc(p.x, p.y, 1.2 + 2.8 * f, 0, 7); c.fill(); c.shadowBlur = 0; }
     }
   }
+  if (!step.collect && t >= 0.12 && t < 0.34 && !paused) {                   /* the hub sends the call */
+    const w = (t - 0.12) / 0.22, hx = view.x(HUB.lon), hy = view.y(HUB.lat);
+    c.strokeStyle = acc; c.globalAlpha = Math.pow(1 - w, 1.6); c.lineWidth = 1.5; c.beginPath(); c.arc(hx, hy, 12 + 18 * ease(w), 0, 7); c.stroke(); }
   c.globalAlpha = 1;
   if (!paused && onScreen) raf = requestAnimationFrame(frame);
 }
