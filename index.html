@@ -11,10 +11,10 @@ gtag('config', 'G-TTRDQZ12EM');
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1cmd · your own compute network</title>
-<meta name="description" content="1cmd is open source. Join your GPUs and servers, wherever they run, into one network that you host and run from your phone. Machines join with one line and need no open port.">
-<meta property="og:title" content="1cmd: build your own compute network">
-<meta property="og:description" content="Join your GPUs and servers, wherever they run, into one network you host and run from your phone.">
+<title>1cmd · your own cluster for agents, in one command</title>
+<meta name="description" content="1cmd is open source. It turns the GPUs and servers you already have, wherever they run, into one cluster your AI agents can use. Each machine joins with one command and needs no open port.">
+<meta property="og:title" content="1cmd: build your own cluster for agents, in one command">
+<meta property="og:description" content="Turn the GPUs and servers you already have, wherever they run, into one cluster your AI agents can use.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://1cmd.ai">
 <meta name="twitter:card" content="summary">
@@ -45,7 +45,7 @@ a{color:inherit}
 .band{padding:clamp(56px,8vw,112px) var(--gut)}
 .wrap{max-width:var(--wrap);margin:0 auto}
 h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(38px,5.6vw,72px);max-width:17ch}
+h1{font-size:clamp(38px,5.6vw,72px);max-width:19ch}
 h2{font-size:clamp(30px,3.6vw,48px);max-width:16ch}
 p{margin:0}
 .lede{font-size:clamp(18px,1.6vw,21px);max-width:34em}
@@ -166,33 +166,57 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
 <header class="field hero band" style="padding-top:0">
   <nav aria-label="Main">
     <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="32" cy="32" r="9"/><path d="M8 12 Q20 19 25 26M56 12 Q44 19 39 26M32 58 V42"/></g></svg>1cmd</a>
-    <a href="#join">How it works</a>
     <a href="#pool">For agents</a>
+    <a href="#join">How it works</a>
     <a href="#setup">Set it up</a>
     <a class="hide-s" href="https://github.com/warlockee/1cmd-ai/blob/main/docs/hub.md">Guide</a>
     <a href="https://github.com/warlockee/1cmd-ai">GitHub</a>
   </nav>
   <div class="wrap">
-    <h1>Build your own compute network.</h1>
-    <p class="lede">1cmd is open-source software you install on a server of your own. It joins your GPUs and servers, wherever they run, into one network you run from your phone.</p>
+    <h1>Build your own cluster for agents, in one command.</h1>
+    <p class="lede">1cmd turns the GPUs and servers you already have, wherever they run, into one cluster your AI agents can work on. It is open source, and you install it on a server of your own.</p>
     <div class="actions">
       <a class="btn solid" href="https://github.com/warlockee/1cmd-ai">Get it on GitHub</a>
       <a class="btn line" href="#setup">Set it up yourself</a>
     </div>
   </div>
   <div class="map" id="map">
-    <canvas id="world" role="img" aria-label="A world map. Machines on six continents each draw a line to one hub, and signals travel along the lines to the hub."></canvas>
+    <canvas id="world" role="img" aria-label="A world map. Machines on six continents each draw a line to one hub, forming one cluster, and signals travel along the lines to the hub."></canvas>
     <button class="pause" id="pause" type="button" aria-pressed="false">Pause</button>
   </div>
 </header>
 
 <main>
+<section class="band zone" id="pool" aria-labelledby="pool-h">
+  <div class="wrap split flip">
+    <div class="copy">
+      <h2 id="pool-h">To an agent, it is one pool.</h2>
+      <p>This is what the cluster is for. Once your machines are in, an agent on the hub does not get a list of hosts to log in to. It gets what is free right now: every GPU and its memory, and each machine's CPU, memory and disk.</p>
+      <p>It runs the work on the machine and the GPUs you name, including machines behind NAT. Nothing is scheduled behind your back: you choose, or you tell the agent how to choose.</p>
+      <p>The pool comes as MCP tools and as plain commands, and every Claude Code session on the hub starts out knowing them.</p>
+    </div>
+    <div>
+      <div class="panel pool" role="img" aria-label="An agent lists the pool: ca-4090x2 has 2 of 2 GPUs free, jp-l40sx4 has 1 of 4 free, in-l4x4 has none. It then runs a training job on the free GPU of jp-l40sx4.">
+        <div class="call">pool_list</div>
+        <div class="rows">
+          <span class="nm">ca-4090x2</span><span class="cells"><i></i><i></i></span><span class="free">2 of 2 free</span>
+          <span class="nm">jp-l40sx4</span><span class="cells"><i class="on"></i><i class="on"></i><i class="on"></i><i class="pick"></i></span><span class="free">1 of 4 free</span>
+          <span class="nm">in-l4x4</span><span class="cells"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="free">none free</span>
+        </div>
+        <div class="call">pool_run &nbsp;<b>jp-l40sx4</b> &nbsp;gpus <b>3</b> &nbsp;<b>python train.py</b></div>
+        <div class="ret">Running on <b>jp-l40sx4</b>, GPU 3. The other three were busy and were left alone.</div>
+      </div>
+      <p class="note">Sample pool, as an agent meets it.</p>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="join" aria-labelledby="join-h">
   <div class="wrap split">
     <div class="copy">
-      <h2 id="join-h">Joining takes one line.</h2>
-      <p>Your own hub hands you the line, with a code that works once. Paste it on any Linux box. The agent is a single Python file with nothing to install, and it names the machine from its region and cards.</p>
-      <p>It calls out to the hub, so the machine needs no open port, no VPN and no inbound rule.</p>
+      <h2 id="join-h">One command per machine.</h2>
+      <p>Your own hub hands you the line, with a code that works once. Paste it on any Linux box. What it starts is a single Python file with nothing to install, and it names the machine from its region and cards.</p>
+      <p>It calls out to the hub, so the machine needs no open port, no VPN and no inbound rule. That is all it takes to add it to the cluster.</p>
     </div>
     <div>
       <div class="cmd" aria-label="The shape of a join command: your own hub's address and a one-time code">curl -fsSL <b>your-hub</b>/j/<b>&lt;code&gt;</b> | sh</div>
@@ -206,7 +230,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
     <div class="copy">
       <h2 id="reach-h">Machines behind walls stay reachable.</h2>
       <p>A lab server behind NAT, a box at home, a cloud GPU: each keeps one outbound connection to the hub open.</p>
-      <p>SSH rides back along it, so <code>1cmd ssh in-l4x4</code> works from anywhere the hub does, with your own keys.</p>
+      <p>Your agents reach it the same way, and SSH rides back along it, so <code>1cmd ssh in-l4x4</code> works from anywhere the hub does, with your own keys.</p>
     </div>
     <div class="fig" id="reachfig" style="min-height:340px" role="img" aria-label="Three walled networks, an office, a university lab and a home. A line leaves each machine through its wall to the hub above, and an ssh session travels back down the same line."></div>
   </div>
@@ -215,13 +239,13 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
 <section class="band" id="see" aria-labelledby="see-h">
   <div class="wrap split">
     <div class="copy">
-      <h2 id="see-h">The whole fleet on one screen.</h2>
+      <h2 id="see-h">The whole cluster on one screen.</h2>
       <p>Live CPU, memory, disk and every GPU, refreshed as you watch. Labels group machines by project.</p>
       <p>When a disk passes 90%, you get one message, instead of a dashboard you forgot to check.</p>
     </div>
     <div>
       <div class="panel" id="fleet"></div>
-      <p class="note">Sample fleet.</p>
+      <p class="note">Sample cluster.</p>
     </div>
   </div>
 </section>
@@ -231,7 +255,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
     <div class="copy">
       <h2 id="ask-h">Ask from your phone.</h2>
       <p>The hub answers in Telegram and runs commands on the machines you allow.</p>
-      <p>Claude Code sessions live on the hub with the whole fleet in reach, so you can say what you want and let it do the work.</p>
+      <p>Claude Code sessions live on the hub with the whole cluster in reach, so you can say what you want and let the agent do the work.</p>
     </div>
     <div class="phone" aria-label="Example conversation on a phone">
       <div class="screen">
@@ -252,12 +276,12 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   <div class="wrap">
     <div class="copy">
       <h2 id="care-h">It looks after itself.</h2>
-      <p>Every agent checks in each 30 seconds. Between your messages, the hub keeps the fleet healthy on its own.</p>
+      <p>Every machine checks in each 30 seconds. Between your messages, the hub keeps the cluster healthy on its own.</p>
     </div>
     <div class="beat">
       <div class="trace" id="trace" aria-hidden="true"></div>
       <ol class="events">
-        <li><time>02:14</time>A new agent passed a trial check-in, then replaced the old one on every machine.</li>
+        <li><time>02:14</time>A new version of the machine-side program passed a trial check-in, then replaced the old one on every machine.</li>
         <li><time>09:40</time><span class="mono">za-a10x1</span> stopped checking in. You got one message.</li>
         <li><time>13:05</time>The hub's own disk reached 86%. Old downloads and caches were cleared.</li>
         <li><time>17:31</time>A Claude session exited. It was restarted on the same conversation.</li>
@@ -267,31 +291,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   </div>
 </section>
 
-<section class="band zone" id="pool" aria-labelledby="pool-h">
-  <div class="wrap split flip">
-    <div class="copy">
-      <h2 id="pool-h">To an agent, it is one pool.</h2>
-      <p>Once your machines are in, an agent on the hub does not get a list of hosts to log in to. It gets what is free right now: every GPU and its memory, and each machine's CPU, memory and disk.</p>
-      <p>It runs the work on the machine and the GPUs you name, including machines behind NAT. Nothing is scheduled behind your back: you choose, or you tell the agent how to choose.</p>
-      <p>The pool comes as MCP tools and as plain commands, and every Claude Code session on the hub starts out knowing them.</p>
-    </div>
-    <div>
-      <div class="panel pool" role="img" aria-label="An agent lists the pool: ca-4090x2 has 2 of 2 GPUs free, jp-l40sx4 has 1 of 4 free, in-l4x4 has none. It then runs a training job on the free GPU of jp-l40sx4.">
-        <div class="call">pool_list</div>
-        <div class="rows">
-          <span class="nm">ca-4090x2</span><span class="cells"><i></i><i></i></span><span class="free">2 of 2 free</span>
-          <span class="nm">jp-l40sx4</span><span class="cells"><i class="on"></i><i class="on"></i><i class="on"></i><i class="pick"></i></span><span class="free">1 of 4 free</span>
-          <span class="nm">in-l4x4</span><span class="cells"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="free">none free</span>
-        </div>
-        <div class="call">pool_run &nbsp;<b>jp-l40sx4</b> &nbsp;gpus <b>3</b> &nbsp;<b>python train.py</b></div>
-        <div class="ret">Running on <b>jp-l40sx4</b>, GPU 3. The other three were busy and were left alone.</div>
-      </div>
-      <p class="note">Sample pool, as an agent meets it.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="setup" aria-labelledby="setup-h">
+<section class="band zone" id="setup" aria-labelledby="setup-h">
   <div class="wrap">
     <div class="copy">
       <h2 id="setup-h">You set it up yourself, in three steps.</h2>
@@ -317,8 +317,8 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
 
 <section class="accent band close" aria-labelledby="start-h">
   <div class="wrap">
-    <h2 id="start-h">Your machines, your network.</h2>
-    <p>1cmd is open source and the hub is yours: a 2 GB server is enough to host it. Nothing passes through us.</p>
+    <h2 id="start-h">Your machines, your cluster.</h2>
+    <p>1cmd is open source and the hub is yours: a 2 GB server is enough to host it. Your agents work on your machines, and nothing passes through us.</p>
     <div class="actions">
       <a class="btn solid" href="https://github.com/warlockee/1cmd-ai">Get it on GitHub</a>
       <a class="btn line" href="https://github.com/warlockee/1cmd-ai/blob/main/docs/hub.md">Read the hub guide</a>
