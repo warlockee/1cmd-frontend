@@ -107,6 +107,8 @@ svg .m{font-family:var(--mono);font-weight:500;font-size:13px}
 svg .q{fill:var(--ink2)}
 .cmd{font:500 clamp(17px,2.4vw,28px)/1.3 var(--mono);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;overflow-wrap:anywhere;margin-bottom:24px}
 .cmd b{font-weight:500;color:var(--accent-ink)}
+.cmd .os{display:block;font:500 12.5px/1.4 var(--text);color:var(--ink2);margin-bottom:4px}
+.cmd .os:not(:first-child){margin-top:16px}
 /* the pool, as an agent meets it */
 .panel.pool{display:grid;gap:0;padding:0;overflow:hidden}
 .pool .rows{gap:0}.pool .rows>*{padding-inline:9px}
@@ -241,11 +243,11 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   <div class="wrap split">
     <div class="copy">
       <h2 id="join-h">One command per machine.</h2>
-      <p>Your own hub hands you the line, with a code that works once. Paste it on any Linux box. What it starts is a single Python file with nothing to install, and it names the machine from its region and cards.</p>
+      <p>Your own hub hands you the line, with a code that works once. Paste it on a Linux, macOS or Windows machine. What it starts is a single Python file with nothing to install (on Windows it brings its own Python), and it names the machine from its region and cards.</p>
       <p>It calls out to the hub, so the machine needs no open port, no VPN and no inbound rule. That is all it takes to add it to the cluster.</p>
     </div>
     <div>
-      <div class="cmd" aria-label="The shape of a join command: your own hub's address and a one-time code">curl -fsSL <b>your-hub</b>/j/<b>&lt;code&gt;</b> | sh</div>
+      <div class="cmd" aria-label="The shape of a join command, for Linux and macOS and for Windows: your own hub's address and a one-time code"><span class="os">Linux, macOS</span>curl -fsSL <b>your-hub</b>/j/<b>&lt;code&gt;</b> | sh<span class="os">Windows (PowerShell)</span>irm <b>your-hub</b>/j/<b>&lt;code&gt;</b> | iex</div>
       <div class="fig" id="joinfig" style="min-height:220px" role="img" aria-label="A new server opens one outbound connection to the hub and appears as ca-4090x2."></div>
     </div>
   </div>
@@ -326,7 +328,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
     <ol class="steps">
       <li><h3>Start the hub</h3><p>On a small Linux server that stays on. It asks for your Telegram bot token, then prints a pairing code.</p><code class="ln">curl -fsSL https://1cmd.ai/hub.sh | bash</code></li>
       <li><h3>Pair your phone</h3><p>Send the code to your bot. From then on it answers you and nobody else.</p></li>
-      <li><h3>Add your machines</h3><p>Send <code>.join</code> to the bot and paste the line it gives you on each machine.</p><code class="ln">curl -fsSL your-hub/j/&lt;code&gt; | sh</code></li>
+      <li><h3>Add your machines</h3><p>Send <code>.join</code> to the bot and paste the line it gives you on each machine. On Windows, paste the second one in PowerShell.</p><code class="ln">curl -fsSL your-hub/j/&lt;code&gt; | sh</code><code class="ln" style="margin-top:6px">irm your-hub/j/&lt;code&gt; | iex</code></li>
     </ol>
     <div class="need">
       <b>What you need first</b>
